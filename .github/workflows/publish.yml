@@ -18,6 +18,10 @@ on:
   push:
     tags:
       - "v*.*.*"
+  # A tag whose push started no run (api/v0.1.2, 15 Nov 2026) is published by
+  # hand on that tag: gh workflow run publish.yml --ref vX.Y.Z. A run on a
+  # branch stops at the version check.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -45,6 +49,10 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
+          if [ "${GITHUB_REF_TYPE}" != "tag" ]; then
+            echo "::error::run it on a vX.Y.Z tag: gh workflow run publish.yml --ref vX.Y.Z"
+            exit 1
+          fi
           mod="$(go list -m)"
           major="$(printf '%s' "${GITHUB_REF_NAME#v}" | cut -d. -f1)"
           want="github.com/${REPO,,}"
