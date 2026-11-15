@@ -1,0 +1,86 @@
+# Make the vX.Y.Z tag that tape's release pushes here (tape's
+# release-sdks.yml and scripts/sdk-release.sh) a Go release. Go has no
+# registry to upload to: the tag in this repository is the release, and the
+# module proxy (proxy.golang.org) serves it to go get. This workflow checks
+# that the tag is a module the proxy can serve (go.mod at the root names
+# this repository, a major version past 1 in its path, the tests pass), then
+# asks the proxy for it, the documented way ("go get module@version"), so
+# the first user and pkg.go.dev do not wait. The proxy reads public
+# repositories only: while this one is private, go get needs
+# GOPRIVATE=github.com/skewtape/* and access to the repository, and the
+# workflow says so. This file is kept in the tape repository
+# (sdk/go/.github/workflows) and mirrored here by each release: change it
+# there.
+
+name: publish
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: check the module and ask the proxy for it
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
+        with:
+          go-version-file: go.mod
+
+      - name: The module path is this repository, with its major version
+        env:
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          mod="$(go list -m)"
+          major="$(printf '%s' "${GITHUB_REF_NAME#v}" | cut -d. -f1)"
+          want="github.com/${REPO,,}"
+          if [ "${major}" -ge 2 ]; then
+            want="${want}/v${major}"
+          fi
+          if [ "${mod}" != "${want}" ]; then
+            echo "::error::go.mod names ${mod}; the tag ${GITHUB_REF_NAME} of ${REPO} serves ${want}"
+            exit 1
+          fi
+          echo "module ${mod} at ${GITHUB_REF_NAME}"
+
+      - name: Vet and tests
+        run: |
+          go vet ./...
+          go test -count=1 ./...
+
+      - name: A private repository, which the proxy cannot read
+        if: github.event.repository.private
+        run: echo "::notice::${GITHUB_REPOSITORY} is private, so proxy.golang.org cannot serve ${GITHUB_REF_NAME}; until it is public, go get needs GOPRIVATE=github.com/skewtape/* and access to the repository."
+
+      - name: Ask the module proxy for this version
+        if: ${{ !github.event.repository.private }}
+        run: |
+          set -euo pipefail
+          mod="$(go list -m)"
+          work="$(mktemp -d)"
+          cd "${work}" || exit 1
+          go mod init example.com/fetch >/dev/null 2>&1
+          for attempt in 1 2 3 4 5; do
+            if GOPROXY=https://proxy.golang.org GOFLAGS=-mod=mod go get "${mod}@${GITHUB_REF_NAME}"; then
+              GOPROXY=https://proxy.golang.org go list -m -json "${mod}@${GITHUB_REF_NAME}"
+              exit 0
+            fi
+            echo "the proxy does not serve ${mod}@${GITHUB_REF_NAME} yet (attempt ${attempt}); waiting"
+            sleep 30
+          done
+          echo "::error::proxy.golang.org did not serve ${mod}@${GITHUB_REF_NAME} after 5 attempts"
+          exit 1
