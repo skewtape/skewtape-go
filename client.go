@@ -11,6 +11,8 @@
 //
 //	c, err := skewtape.New() // the key from SKEWTAPE_API_KEY
 //	resp, err := c.ListVenuesWithResponse(ctx)
+//
+// c.Stream reads the live feed and reconnects by itself (stream.go).
 package skewtape
 
 import (
@@ -36,7 +38,7 @@ const (
 	// no key is given.
 	APIKeyEnv = "SKEWTAPE_API_KEY" //nolint:gosec // G101: a variable's name, not a key
 	// Version is this SDK's version: its major and minor are the API's.
-	Version = "0.1.5"
+	Version = "0.1.6"
 
 	defaultMaxRetries   = 3
 	defaultMaxRetryWait = 30 * time.Second
@@ -54,6 +56,13 @@ var ErrNoAPIKey = errors.New("skewtape: no API key: pass WithAPIKey or set " + A
 // and the User-Agent and retrying as the package says.
 type Client struct {
 	*generated.ClientWithResponses
+	// baseURL, wsHTTP and key are what Stream needs: the API host, the HTTP
+	// client its upgrade goes through (the caller's transport, without the
+	// GET retries), and the key, behind a function so that printing a
+	// Client never shows it.
+	baseURL string
+	wsHTTP  *http.Client
+	key     func() string
 }
 
 type config struct {
@@ -127,7 +136,17 @@ func New(opts ...Option) (*Client, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Client{ClientWithResponses: c}, nil
+	ws := &http.Client{Transport: base}
+	if cfg.httpClient != nil {
+		copied := *cfg.httpClient
+		ws = &copied
+	}
+	return &Client{
+		ClientWithResponses: c,
+		baseURL:             strings.TrimRight(cfg.baseURL, "/"),
+		wsHTTP:              ws,
+		key:                 func() string { return key },
+	}, nil
 }
 
 // retryTransport retries a GET or HEAD the API answered 429 with the error

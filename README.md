@@ -2,7 +2,7 @@
 
 The Go client for the [Skewtape API](https://docs.skewtape.com): prediction market data across venues, with markets matched across them.
 
-**Beta, and generated.** The calls and types in `generated/` are generated from the API's OpenAPI spec by [oapi-codegen](https://github.com/oapi-codegen/oapi-codegen) v2.4.1 in client mode; nobody edits them, and the next release may change them. `client.go` is the thin hand-written part: the API key, a `User-Agent`, and retries.
+**Beta, and generated.** The calls and types in `generated/` are generated from the API's OpenAPI spec by [oapi-codegen](https://github.com/oapi-codegen/oapi-codegen) v2.4.1 in client mode; nobody edits them, and the next release may change them. `client.go` and `stream.go` are the hand-written part: the API key, a `User-Agent`, retries, and the live feed.
 
 ## Install
 
@@ -61,7 +61,34 @@ Each call returns the decoded body for its status (`JSON200`, `JSON400`, `JSON40
 
 **What each request gets** is decided by Skewtape's data policy, per venue: a row may come with fields withheld (`blocked` and `block_reason_code` say why) or be left out. See [Data rights and geoblocking](https://docs.skewtape.com/rights).
 
-**The live feed** is a WebSocket at `wss://api.skewtape.com/v1/feed`, not a generated call: open it with a WebSocket library and send your key in the `X-API-Key` header of the upgrade request. See [Live feed](https://docs.skewtape.com/feed).
+## Live feed
+
+`c.Stream(ctx, skewtape.StreamOptions{Topics: ...})` reads the [live feed](https://docs.skewtape.com/feed) (Builder and Pro) and reconnects by itself: it resumes from the last event it gave you, so nothing is missed or given twice, waits longer after each failed connection (1 second doubling to 30, with jitter), and drops a trade it already gave you, by `(venue, tx_hash, log_index)`. It gives you the server's messages: `event`, `snapshot`, `resync`, and the errors that leave the connection running. An error reconnecting cannot fix (a bad key, a plan without the feed or the topic, a certificate it cannot verify) ends it with a `*skewtape.StreamError`; `errors.Is(err, skewtape.ErrAuthentication)` and the other kinds say which.
+
+```go
+st, err := c.Stream(ctx, skewtape.StreamOptions{Topics: []string{"trades"}, Venues: []string{"kalshi"}})
+if err != nil {
+	log.Fatal(err)
+}
+defer st.Close()
+for msg, err := range st.Messages(ctx) {
+	if err != nil {
+		log.Fatal(err)
+	}
+	if msg.Op == "event" && msg.Kind == "trade" {
+		var fill struct {
+			MarketID string  `json:"market_id"`
+			Price    float64 `json:"price"`
+			SizeRaw  int64   `json:"size_raw"`
+		}
+		if err := json.Unmarshal(msg.Payload, &fill); err == nil {
+			fmt.Println(fill.MarketID, fill.Price, fill.SizeRaw)
+		}
+	}
+}
+```
+
+The `ctx` given to `Stream` is the stream's own: it connects, waits between connections and reads under it, in a goroutine of its own, until that `ctx` ends or `st.Close()` runs. `st.Next(ctx)` gives one message at a time instead of the loop; its `ctx` bounds only that call's wait for a message, so a short deadline loses nothing and cuts no wait short. Tell your own deadline by your own `ctx.Err()`: no error that ends the stream is a context error, so anything else `Next` returns is the stream's end (`ErrStreamClosed` once `Close` ran or the `Stream` context ended, a `*skewtape.StreamError` otherwise). `st.ResumeFrom()` is where the stream would resume: keep it, and pass it as `StreamOptions.ResumeFrom` to go on later from there (`st.LastSeq()` is the last event's seq only). Before the first event it resumes from where the first connection started, so a quiet stream misses nothing across a deploy either. If the account resumes more often than its plan allows, the feed refuses with `replay_limited`: the stream gives you that error, which says how long the wait is, then waits and subscribes again. It pings the server every heartbeat and reconnects when a connection goes silent, and if your loop falls 10,000 messages behind, it reconnects from the last seq it gave you rather than hold more. A topic your plan no longer covers is told once as an error and left out when it reconnects; the other topics go on. The key goes in the upgrade's `X-API-Key` header and is never printed: formatting the client or the stream does not show it. `st.Close()` ends it, a wait included, from any goroutine.
 
 ## Versions
 
