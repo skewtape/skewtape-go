@@ -23,6 +23,30 @@ const (
 	ApiKeyScopes = "ApiKey.Scopes"
 )
 
+// Defines values for AvailabilityDefault.
+const (
+	AvailabilityDefaultAllow AvailabilityDefault = "allow"
+)
+
+// Defines values for AvailabilityFeature.
+const (
+	DownloadBundle AvailabilityFeature = "download_bundle"
+	LiveData       AvailabilityFeature = "live_data"
+	ReadData       AvailabilityFeature = "read_data"
+)
+
+// Defines values for AvailabilityRuleCountries0.
+const (
+	Asterisk AvailabilityRuleCountries0 = "*"
+)
+
+// Defines values for AvailabilityRuleEffect.
+const (
+	AvailabilityRuleEffectAllow AvailabilityRuleEffect = "allow"
+	AvailabilityRuleEffectBlock AvailabilityRuleEffect = "block"
+	AvailabilityRuleEffectMask  AvailabilityRuleEffect = "mask"
+)
+
 // Defines values for CandleRes.
 const (
 	CandleResN1d CandleRes = "1d"
@@ -167,6 +191,12 @@ const (
 	VenueKindRightsRightsRaw         VenueKindRightsRights = "raw"
 )
 
+// Defines values for Order.
+const (
+	OrderAsc  Order = "asc"
+	OrderDesc Order = "desc"
+)
+
 // Defines values for ListCandlesParamsRes.
 const (
 	ListCandlesParamsResN1d ListCandlesParamsRes = "1d"
@@ -181,11 +211,45 @@ const (
 	ListFillsParamsLegTaker ListFillsParamsLeg = "taker"
 )
 
+// Defines values for ListMarketsParamsStatus.
+const (
+	Closed   ListMarketsParamsStatus = "closed"
+	Open     ListMarketsParamsStatus = "open"
+	Resolved ListMarketsParamsStatus = "resolved"
+	Voided   ListMarketsParamsStatus = "voided"
+)
+
+// Defines values for ListMarketsParamsSort.
+const (
+	ListMarketsParamsSortCloseAt     ListMarketsParamsSort = "close_at"
+	ListMarketsParamsSortFirstSeenAt ListMarketsParamsSort = "first_seen_at"
+	ListMarketsParamsSortUpdatedAt   ListMarketsParamsSort = "updated_at"
+	ListMarketsParamsSortVenue       ListMarketsParamsSort = "venue"
+)
+
+// Defines values for ListMarketsParamsOrder.
+const (
+	ListMarketsParamsOrderAsc  ListMarketsParamsOrder = "asc"
+	ListMarketsParamsOrderDesc ListMarketsParamsOrder = "desc"
+)
+
 // Defines values for ListMatchedEventsParamsStatus.
 const (
 	ListMatchedEventsParamsStatusApproved      ListMatchedEventsParamsStatus = "approved"
 	ListMatchedEventsParamsStatusNeedsRereview ListMatchedEventsParamsStatus = "needs_rereview"
 	ListMatchedEventsParamsStatusRetired       ListMatchedEventsParamsStatus = "retired"
+)
+
+// Defines values for ListMatchedEventsParamsSort.
+const (
+	ListMatchedEventsParamsSortEventId     ListMatchedEventsParamsSort = "event_id"
+	ListMatchedEventsParamsSortPublishedAt ListMatchedEventsParamsSort = "published_at"
+)
+
+// Defines values for ListMatchedEventsParamsOrder.
+const (
+	ListMatchedEventsParamsOrderAsc  ListMatchedEventsParamsOrder = "asc"
+	ListMatchedEventsParamsOrderDesc ListMatchedEventsParamsOrder = "desc"
 )
 
 // Defines values for ListPairsParamsStatus.
@@ -194,6 +258,105 @@ const (
 	ListPairsParamsStatusNeedsRereview ListPairsParamsStatus = "needs_rereview"
 	ListPairsParamsStatusRetired       ListPairsParamsStatus = "retired"
 )
+
+// Defines values for ListPairsParamsSort.
+const (
+	ListPairsParamsSortEventId     ListPairsParamsSort = "event_id"
+	ListPairsParamsSortPublishedAt ListPairsParamsSort = "published_at"
+)
+
+// Defines values for ListPairsParamsOrder.
+const (
+	ListPairsParamsOrderAsc  ListPairsParamsOrder = "asc"
+	ListPairsParamsOrderDesc ListPairsParamsOrder = "desc"
+)
+
+// Defines values for ListResolutionsParamsSort.
+const (
+	ListResolutionsParamsSortResolvedAt ListResolutionsParamsSort = "resolved_at"
+	ListResolutionsParamsSortVenue      ListResolutionsParamsSort = "venue"
+)
+
+// Defines values for ListResolutionsParamsOrder.
+const (
+	Asc  ListResolutionsParamsOrder = "asc"
+	Desc ListResolutionsParamsOrder = "desc"
+)
+
+// Availability The data policy in force. A rule's countries are "*" for every
+// country, or ISO 3166-1 alpha-2 codes. For a venue and a feature,
+// the rule for the request's country applies first, then the "*" rule,
+// then default. A venue with no rule is served whole.
+type Availability struct {
+	// AsOf The UTC date the answer is for (YYYY-MM-DD).
+	AsOf string `json:"as_of"`
+
+	// Default The effect where no rule applies.
+	Default  AvailabilityDefault   `json:"default"`
+	Features []AvailabilityFeature `json:"features"`
+
+	// Policy The policy's name. embedded is production's, open staging's (no rule).
+	Policy string `json:"policy"`
+
+	// PolicySha256 The sha256 of the policy document, so two answers from one document compare equal.
+	PolicySha256 string `json:"policy_sha256"`
+
+	// Rules The rules that change what a request gets. Empty when every live venue is served whole.
+	Rules []AvailabilityRule `json:"rules"`
+
+	// Venues The live venues, by slug, with the names the pages write.
+	Venues []AvailabilityVenue `json:"venues"`
+
+	// Version Build version (git SHA in deployed images, "dev" locally).
+	Version string `json:"version"`
+}
+
+// AvailabilityDefault The effect where no rule applies.
+type AvailabilityDefault string
+
+// AvailabilityFeature read_data is the REST API and the MCP data tools, live_data the live feed, download_bundle the files.
+type AvailabilityFeature string
+
+// AvailabilityRule defines model for AvailabilityRule.
+type AvailabilityRule struct {
+	// Countries "*" for every country, else the upper-case ISO 3166-1 alpha-2 codes the rule applies to.
+	Countries AvailabilityRule_Countries `json:"countries"`
+
+	// Effect block leaves the venue's data out; mask nulls mask_fields; allow, on a country rule, serves what the "*" rule would not.
+	Effect AvailabilityRuleEffect `json:"effect"`
+
+	// Feature read_data is the REST API and the MCP data tools, live_data the live feed, download_bundle the files.
+	Feature AvailabilityFeature `json:"feature"`
+
+	// MaskFields The fields that are null, on a mask.
+	MaskFields *[]string `json:"mask_fields,omitempty"`
+
+	// ReasonCode Why, on a block or mask (licence_undecided, licence_derived_only or geo_policy); absent on an allow.
+	ReasonCode *string `json:"reason_code,omitempty"`
+	Venue      string  `json:"venue"`
+}
+
+// AvailabilityRuleCountries0 defines model for AvailabilityRule.Countries.0.
+type AvailabilityRuleCountries0 string
+
+// AvailabilityRuleCountries1 defines model for .
+type AvailabilityRuleCountries1 = []string
+
+// AvailabilityRule_Countries "*" for every country, else the upper-case ISO 3166-1 alpha-2 codes the rule applies to.
+type AvailabilityRule_Countries struct {
+	union json.RawMessage
+}
+
+// AvailabilityRuleEffect block leaves the venue's data out; mask nulls mask_fields; allow, on a country rule, serves what the "*" rule would not.
+type AvailabilityRuleEffect string
+
+// AvailabilityVenue defines model for AvailabilityVenue.
+type AvailabilityVenue struct {
+	DisplayName string `json:"display_name"`
+
+	// Slug The venue key the other routes take.
+	Slug string `json:"slug"`
+}
 
 // Bundle defines model for Bundle.
 type Bundle struct {
@@ -414,6 +577,9 @@ type Fill struct {
 	// this request. Those fields are null and block_reason_code says why.
 	Blocked bool `json:"blocked"`
 
+	// ChainId The chain the trade was published on, as its EIP-155 chain id: 137 Polygon, 1 Ethereum, 8453 Base, 56 BNB Smart Chain, 2741 Abstract, 59144 Linea; block_number is that chain's. Null when the venue has no chain. Rows written before 1.4.0 read as their venue's chain.
+	ChainId *int64 `json:"chain_id"`
+
 	// ContractVersion Venue contract version such as v1, v2 or v3; for polymarket the V1 exchanges, the CTF V2 exchanges and ExchangeV3.
 	ContractVersion string `json:"contract_version"`
 
@@ -517,20 +683,25 @@ type Market struct {
 	CloseAt *time.Time `json:"close_at"`
 
 	// FeeCategory The fees.category row that prices this market's taker fee (schema
-	// 1.3.0), in force while the market was open: for Polymarket the fee
-	// schedule category derived from the market's category label as the
-	// venue publishes it (other when the label is unknown; null when the
-	// label could name more than one row, such as Sports), for Kalshi
-	// the series' fee_type and fee_multiplier as fee_type:multiplier
-	// (quadratic:1), moved by a scheduled change only on the markets
-	// open at its time. Null until the venue has told us, and null when
-	// the data policy withholds it (it is derived from the market text).
+	// 1.3.0), in force while the market was open. For Polymarket, the
+	// row with the terms the venue states for the market; when several
+	// rows have the same terms, their names, sorted and joined by a
+	// vertical bar (finance|mentions|politics|tech), any of which gives
+	// the fee; null when no row has those terms. For Kalshi, the series'
+	// fee_type and fee_multiplier as fee_type:multiplier (quadratic:1),
+	// moved by a scheduled change only on the markets open at its time.
+	// Null until the venue has told us, and null when the data policy
+	// withholds it.
 	FeeCategory *string `json:"fee_category"`
 
-	// FirstTradeAt Time of the first known trade, UTC.
+	// FirstSeenAt Time Skewtape first stored this market, UTC: what
+	// sort=first_seen_at orders by.
+	FirstSeenAt time.Time `json:"first_seen_at"`
+
+	// FirstTradeAt The first fill Skewtape holds for the market, UTC, not the venue's own record. Null for a market with no fill, and for every market of a venue whose fills Skewtape has not indexed yet.
 	FirstTradeAt *time.Time `json:"first_trade_at"`
 
-	// LastTradeAt Time of the latest known trade, UTC.
+	// LastTradeAt The latest fill Skewtape holds for the market, UTC, not the venue's own record. Null for a market with no fill, and for every market of a venue whose fills Skewtape has not indexed yet.
 	LastTradeAt *time.Time `json:"last_trade_at"`
 
 	// MarketId Venue-native market identifier.
@@ -612,6 +783,13 @@ type MatchedEvent struct {
 	// MethodVersion Version of the matching method used for this matched event.
 	MethodVersion string `json:"method_version"`
 
+	// PublishedAt Time this matched event was first published (first approved), UTC. It
+	// does not move when the event is reviewed again. Null for an event
+	// published before schema 1.5.0 with no publishing review on record,
+	// until it is sent to rereview and approved again: it then takes the
+	// time of that approval.
+	PublishedAt *time.Time `json:"published_at"`
+
 	// QuestionCanonical Canonical question this matched event stands for, in the words of a member whose text the data policy ships for this request. With no such member it reads as the first active member's venue:market_id, for example polymarket:0xabc.
 	QuestionCanonical string `json:"question_canonical"`
 
@@ -630,8 +808,14 @@ type MatchedEvent struct {
 	// Reviewer Name or id of the reviewer who approved this matched event.
 	Reviewer string `json:"reviewer"`
 
-	// ReviewerNotes Full reviewer notes, on the Pro plan; null on the others.
-	ReviewerNotes *string `json:"reviewer_notes"`
+	// ReviewerNotes The matcher's notes on this event: for each link between its
+	// members, the code comparison's result and flags; the judge's
+	// verdict, confidence, the differences it found and its rule note;
+	// and, when the second model ran, its verdict and confidence.
+	// Written by the matcher's models and checked by its code, never a
+	// person's review. Present on Pro and above; absent on the other
+	// plans, which do not include the notes.
+	ReviewerNotes *string `json:"reviewer_notes,omitempty"`
 
 	// RuleNote Plain-words note on rule differences. Required when resolution_equal is false.
 	RuleNote string `json:"rule_note"`
@@ -729,6 +913,13 @@ type Pair struct {
 	// event_id (st_evt_...).
 	PairId string `json:"pair_id"`
 
+	// PublishedAt Time this matched event was first published (first approved), UTC. It
+	// does not move when the event is reviewed again. Null for an event
+	// published before schema 1.5.0 with no publishing review on record,
+	// until it is sent to rereview and approved again: it then takes the
+	// time of that approval.
+	PublishedAt *time.Time `json:"published_at"`
+
 	// ResolutionEqual True when member venues would settle the same question the same way.
 	ResolutionEqual bool `json:"resolution_equal"`
 
@@ -738,8 +929,14 @@ type Pair struct {
 	// Reviewer Name or id of the reviewer who approved this pair.
 	Reviewer string `json:"reviewer"`
 
-	// ReviewerNotes Full reviewer notes, on the Pro plan; null on the others.
-	ReviewerNotes *string `json:"reviewer_notes"`
+	// ReviewerNotes The matcher's notes on this event: for each link between its
+	// members, the code comparison's result and flags; the judge's
+	// verdict, confidence, the differences it found and its rule note;
+	// and, when the second model ran, its verdict and confidence.
+	// Written by the matcher's models and checked by its code, never a
+	// person's review. Present on Pro and above; absent on the other
+	// plans, which do not include the notes.
+	ReviewerNotes *string `json:"reviewer_notes,omitempty"`
 
 	// RuleNote Plain-words note on rule differences. Required when resolution_equal is false.
 	RuleNote string `json:"rule_note"`
@@ -791,6 +988,31 @@ type PairMember struct {
 // plan's name and what it includes.
 type PlanId string
 
+// PlannedVenue defines model for PlannedVenue.
+type PlannedVenue struct {
+	// CountryOrChain The country it is based in, or the chain it runs on.
+	CountryOrChain string `json:"country_or_chain"`
+
+	// DisplayName The venue's own name for itself.
+	DisplayName string `json:"display_name"`
+
+	// HomepageUrl The venue's own website.
+	HomepageUrl string `json:"homepage_url"`
+
+	// Kind What kind of venue it is: regulated-us, regulated-intl, on-chain or offshore.
+	Kind string `json:"kind"`
+
+	// PublicDescription One line saying what the venue is, from public sources.
+	PublicDescription string `json:"public_description"`
+
+	// Regulator Who regulates it, or "none (on-chain)" for a venue no regulator licenses.
+	Regulator string `json:"regulator"`
+
+	// Slug The key the venue will have once it is served. It is not served
+	// today: a data endpoint treats it as it treats any unknown venue.
+	Slug string `json:"slug"`
+}
+
 // QuoteContext defines model for QuoteContext.
 type QuoteContext struct {
 	// AsOf When the context was built, UTC. Each member's fee row is the one in force then.
@@ -831,8 +1053,9 @@ type QuoteContextMember struct {
 	// Fee The fee row that prices the member's market at as_of; null unless fee_status is ok.
 	Fee *Fee `json:"fee"`
 
-	// FeeCategory The fee category that prices the member's market (markets.fee_category);
-	// null when the market has none or the data policy withholds it.
+	// FeeCategory The fee category that prices the member's market (markets.fee_category,
+	// which can join several names on Polymarket); null when the market
+	// has none or the data policy withholds it.
 	FeeCategory *string `json:"fee_category"`
 
 	// FeePer How the venue charges a taker order that crosses several price
@@ -1010,6 +1233,12 @@ type VenueList struct {
 	// GeoblockPolicy The name of the data policy in force for every request:
 	// embedded is the one the data rights page describes.
 	GeoblockPolicy string `json:"geoblock_policy"`
+
+	// Planned Venues Skewtape plans to serve and does not serve yet, listed
+	// alongside `data`, which holds only the venues it serves. Identity
+	// fields only: no rights, history or coverage. Empty when none is
+	// planned.
+	Planned *[]PlannedVenue `json:"planned,omitempty"`
 }
 
 // Cursor defines model for Cursor.
@@ -1017,6 +1246,9 @@ type Cursor = string
 
 // Limit defines model for Limit.
 type Limit = int
+
+// Order defines model for Order.
+type Order string
 
 // Forbidden defines model for Forbidden.
 type Forbidden = ErrorEnvelope
@@ -1038,6 +1270,12 @@ type RateLimited = ErrorEnvelope
 
 // Unauthorized defines model for Unauthorized.
 type Unauthorized = ErrorEnvelope
+
+// GetAvailabilityParams defines parameters for GetAvailability.
+type GetAvailabilityParams struct {
+	// IfNoneMatch The ETag of an earlier answer; 304 when the answer has not changed since.
+	IfNoneMatch *string `json:"If-None-Match,omitempty"`
+}
 
 // ListCandlesParams defines parameters for ListCandles.
 type ListCandlesParams struct {
@@ -1138,11 +1376,48 @@ type ListMarketsParams struct {
 	// Venue Restrict to one venue key.
 	Venue *string `form:"venue,omitempty" json:"venue,omitempty"`
 
-	// MarketId Restrict to these market ids (at most 100).
+	// MarketId Restrict to these market ids (at most 100). Requires venue, since
+	// market ids are per venue; without it, 400 invalid_request.
 	MarketId *[]string `form:"market_id,omitempty" json:"market_id,omitempty"`
 
 	// UpdatedSince Only markets updated at or after this UTC time.
 	UpdatedSince *time.Time `form:"updated_since,omitempty" json:"updated_since,omitempty"`
+
+	// Status Only markets in one of these statuses.
+	Status *[]ListMarketsParamsStatus `form:"status,omitempty" json:"status,omitempty"`
+
+	// Category Only markets whose category label is exactly one of these (at most
+	// 20). A venue whose category the data policy withholds for this
+	// request matches none.
+	Category *[]string `form:"category,omitempty" json:"category,omitempty"`
+
+	// VenueEventId Only the markets of this venue event. Requires venue, since event
+	// ids are per venue; without it, 400 invalid_request. A venue whose
+	// venue_event_id the data policy withholds matches none.
+	VenueEventId *string `form:"venue_event_id,omitempty" json:"venue_event_id,omitempty"`
+
+	// CloseAfter Only markets whose close_at is at or after this UTC time.
+	CloseAfter *time.Time `form:"close_after,omitempty" json:"close_after,omitempty"`
+
+	// CloseBefore Only markets whose close_at is before this UTC time.
+	CloseBefore *time.Time `form:"close_before,omitempty" json:"close_before,omitempty"`
+
+	// Q Keyword search on the question, read as English: words (stemmed,
+	// so election also finds elections), "quoted phrases", OR between
+	// two words, and -word to leave a word out. Results come in the sort
+	// order, not ranked by relevance. A venue whose question the data
+	// policy withholds for this request matches none.
+	Q *string `form:"q,omitempty" json:"q,omitempty"`
+
+	// Sort venue (the default) orders by (venue, market_id). close_at,
+	// updated_at and first_seen_at (the time Skewtape first stored the
+	// market) order by that field. Ties are broken by (venue,
+	// market_id).
+	Sort *ListMarketsParamsSort `form:"sort,omitempty" json:"sort,omitempty"`
+
+	// Order asc (the default) or desc, for the sort and its tie-breakers alike.
+	// Rows with no value for the sort come last in both orders.
+	Order *ListMarketsParamsOrder `form:"order,omitempty" json:"order,omitempty"`
 
 	// Limit Page size. Default 100, maximum 1,000. It may change from one page
 	// to the next; the cursor does not depend on it.
@@ -1155,6 +1430,15 @@ type ListMarketsParams struct {
 	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
 }
 
+// ListMarketsParamsStatus defines parameters for ListMarkets.
+type ListMarketsParamsStatus string
+
+// ListMarketsParamsSort defines parameters for ListMarkets.
+type ListMarketsParamsSort string
+
+// ListMarketsParamsOrder defines parameters for ListMarkets.
+type ListMarketsParamsOrder string
+
 // ListMatchedEventsParams defines parameters for ListMatchedEvents.
 type ListMatchedEventsParams struct {
 	// MinConfidence Minimum overall confidence (inclusive).
@@ -1166,6 +1450,15 @@ type ListMatchedEventsParams struct {
 	// Venue Restrict to events with an active member on this venue.
 	Venue  *string                        `form:"venue,omitempty" json:"venue,omitempty"`
 	Status *ListMatchedEventsParamsStatus `form:"status,omitempty" json:"status,omitempty"`
+
+	// Sort event_id (the default) orders by event_id; published_at orders by
+	// the time the matched event was first published, ties broken by
+	// event_id.
+	Sort *ListMatchedEventsParamsSort `form:"sort,omitempty" json:"sort,omitempty"`
+
+	// Order asc (the default) or desc, for the sort and its tie-breakers alike.
+	// Rows with no value for the sort come last in both orders.
+	Order *ListMatchedEventsParamsOrder `form:"order,omitempty" json:"order,omitempty"`
 
 	// Limit Page size. Default 100, maximum 1,000. It may change from one page
 	// to the next; the cursor does not depend on it.
@@ -1181,12 +1474,27 @@ type ListMatchedEventsParams struct {
 // ListMatchedEventsParamsStatus defines parameters for ListMatchedEvents.
 type ListMatchedEventsParamsStatus string
 
+// ListMatchedEventsParamsSort defines parameters for ListMatchedEvents.
+type ListMatchedEventsParamsSort string
+
+// ListMatchedEventsParamsOrder defines parameters for ListMatchedEvents.
+type ListMatchedEventsParamsOrder string
+
 // ListPairsParams defines parameters for ListPairs.
 type ListPairsParams struct {
 	MinConfidence   *float64               `form:"min_confidence,omitempty" json:"min_confidence,omitempty"`
 	ResolutionEqual *bool                  `form:"resolution_equal,omitempty" json:"resolution_equal,omitempty"`
 	Venue           *string                `form:"venue,omitempty" json:"venue,omitempty"`
 	Status          *ListPairsParamsStatus `form:"status,omitempty" json:"status,omitempty"`
+
+	// Sort event_id (the default) orders by event_id; published_at orders by
+	// the time the matched event was first published, ties broken by
+	// event_id.
+	Sort *ListPairsParamsSort `form:"sort,omitempty" json:"sort,omitempty"`
+
+	// Order asc (the default) or desc, for the sort and its tie-breakers alike.
+	// Rows with no value for the sort come last in both orders.
+	Order *ListPairsParamsOrder `form:"order,omitempty" json:"order,omitempty"`
 
 	// Limit Page size. Default 100, maximum 1,000. It may change from one page
 	// to the next; the cursor does not depend on it.
@@ -1202,16 +1510,37 @@ type ListPairsParams struct {
 // ListPairsParamsStatus defines parameters for ListPairs.
 type ListPairsParamsStatus string
 
+// ListPairsParamsSort defines parameters for ListPairs.
+type ListPairsParamsSort string
+
+// ListPairsParamsOrder defines parameters for ListPairs.
+type ListPairsParamsOrder string
+
 // ListResolutionsParams defines parameters for ListResolutions.
 type ListResolutionsParams struct {
 	// Venue Restrict to one venue, by its key.
 	Venue *string `form:"venue,omitempty" json:"venue,omitempty"`
 
-	// MarketId Restrict to these market ids (at most 100).
+	// MarketId Restrict to these market ids (at most 100). Requires venue, since
+	// market ids are per venue; without it, 400 invalid_request.
 	MarketId *[]string `form:"market_id,omitempty" json:"market_id,omitempty"`
 
 	// CreatedSince Only events created at or after this UTC time.
 	CreatedSince *time.Time `form:"created_since,omitempty" json:"created_since,omitempty"`
+
+	// ResolvedAfter Only events whose resolved_at is at or after this UTC time.
+	ResolvedAfter *time.Time `form:"resolved_after,omitempty" json:"resolved_after,omitempty"`
+
+	// ResolvedBefore Only events whose resolved_at is before this UTC time.
+	ResolvedBefore *time.Time `form:"resolved_before,omitempty" json:"resolved_before,omitempty"`
+
+	// Sort venue (the default) orders by (venue, market_id, seq); resolved_at
+	// orders by resolved_at, ties broken by (venue, market_id, seq).
+	Sort *ListResolutionsParamsSort `form:"sort,omitempty" json:"sort,omitempty"`
+
+	// Order asc (the default) or desc, for the sort and its tie-breakers alike.
+	// Rows with no value for the sort come last in both orders.
+	Order *ListResolutionsParamsOrder `form:"order,omitempty" json:"order,omitempty"`
 
 	// Limit Page size. Default 100, maximum 1,000. It may change from one page
 	// to the next; the cursor does not depend on it.
@@ -1224,8 +1553,76 @@ type ListResolutionsParams struct {
 	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
 }
 
+// ListResolutionsParamsSort defines parameters for ListResolutions.
+type ListResolutionsParamsSort string
+
+// ListResolutionsParamsOrder defines parameters for ListResolutions.
+type ListResolutionsParamsOrder string
+
 // PostDownloadURLJSONRequestBody defines body for PostDownloadURL for application/json ContentType.
 type PostDownloadURLJSONRequestBody = DownloadURLRequest
+
+// AsAvailabilityRuleCountries0 returns the union data inside the AvailabilityRule_Countries as a AvailabilityRuleCountries0
+func (t AvailabilityRule_Countries) AsAvailabilityRuleCountries0() (AvailabilityRuleCountries0, error) {
+	var body AvailabilityRuleCountries0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAvailabilityRuleCountries0 overwrites any union data inside the AvailabilityRule_Countries as the provided AvailabilityRuleCountries0
+func (t *AvailabilityRule_Countries) FromAvailabilityRuleCountries0(v AvailabilityRuleCountries0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeAvailabilityRuleCountries0 performs a merge with any union data inside the AvailabilityRule_Countries, using the provided AvailabilityRuleCountries0
+func (t *AvailabilityRule_Countries) MergeAvailabilityRuleCountries0(v AvailabilityRuleCountries0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsAvailabilityRuleCountries1 returns the union data inside the AvailabilityRule_Countries as a AvailabilityRuleCountries1
+func (t AvailabilityRule_Countries) AsAvailabilityRuleCountries1() (AvailabilityRuleCountries1, error) {
+	var body AvailabilityRuleCountries1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAvailabilityRuleCountries1 overwrites any union data inside the AvailabilityRule_Countries as the provided AvailabilityRuleCountries1
+func (t *AvailabilityRule_Countries) FromAvailabilityRuleCountries1(v AvailabilityRuleCountries1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeAvailabilityRuleCountries1 performs a merge with any union data inside the AvailabilityRule_Countries, using the provided AvailabilityRuleCountries1
+func (t *AvailabilityRule_Countries) MergeAvailabilityRuleCountries1(v AvailabilityRuleCountries1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t AvailabilityRule_Countries) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *AvailabilityRule_Countries) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
 
 // RequestEditorFn  is the function signature for the RequestEditor callback function
 type RequestEditorFn func(ctx context.Context, req *http.Request) error
@@ -1300,6 +1697,9 @@ func WithRequestEditorFn(fn RequestEditorFn) ClientOption {
 
 // The interface specification for the client above.
 type ClientInterface interface {
+	// GetAvailability request
+	GetAvailability(ctx context.Context, params *GetAvailabilityParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListBundles request
 	ListBundles(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -1343,6 +1743,18 @@ type ClientInterface interface {
 
 	// ListVenues request
 	ListVenues(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+}
+
+func (c *Client) GetAvailability(ctx context.Context, params *GetAvailabilityParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetAvailabilityRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
 }
 
 func (c *Client) ListBundles(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -1523,6 +1935,48 @@ func (c *Client) ListVenues(ctx context.Context, reqEditors ...RequestEditorFn) 
 		return nil, err
 	}
 	return c.Client.Do(req)
+}
+
+// NewGetAvailabilityRequest generates requests for GetAvailability
+func NewGetAvailabilityRequest(server string, params *GetAvailabilityParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/availability")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.IfNoneMatch != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithLocation("simple", false, "If-None-Match", runtime.ParamLocationHeader, *params.IfNoneMatch)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("If-None-Match", headerParam0)
+		}
+
+	}
+
+	return req, nil
 }
 
 // NewListBundlesRequest generates requests for ListBundles
@@ -2052,6 +2506,134 @@ func NewListMarketsRequest(server string, params *ListMarketsParams) (*http.Requ
 
 		}
 
+		if params.Status != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "status", runtime.ParamLocationQuery, *params.Status); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Category != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "category", runtime.ParamLocationQuery, *params.Category); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.VenueEventId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "venue_event_id", runtime.ParamLocationQuery, *params.VenueEventId); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.CloseAfter != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "close_after", runtime.ParamLocationQuery, *params.CloseAfter); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.CloseBefore != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "close_before", runtime.ParamLocationQuery, *params.CloseBefore); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Q != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "q", runtime.ParamLocationQuery, *params.Q); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Sort != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "sort", runtime.ParamLocationQuery, *params.Sort); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Order != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "order", runtime.ParamLocationQuery, *params.Order); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
 		if params.Limit != nil {
 
 			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
@@ -2222,6 +2804,38 @@ func NewListMatchedEventsRequest(server string, params *ListMatchedEventsParams)
 
 		}
 
+		if params.Sort != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "sort", runtime.ParamLocationQuery, *params.Sort); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Order != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "order", runtime.ParamLocationQuery, *params.Order); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
 		if params.Limit != nil {
 
 			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
@@ -2372,6 +2986,38 @@ func NewListPairsRequest(server string, params *ListPairsParams) (*http.Request,
 		if params.Status != nil {
 
 			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "status", runtime.ParamLocationQuery, *params.Status); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Sort != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "sort", runtime.ParamLocationQuery, *params.Sort); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Order != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "order", runtime.ParamLocationQuery, *params.Order); err != nil {
 				return nil, err
 			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
 				return nil, err
@@ -2566,6 +3212,70 @@ func NewListResolutionsRequest(server string, params *ListResolutionsParams) (*h
 
 		}
 
+		if params.ResolvedAfter != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "resolved_after", runtime.ParamLocationQuery, *params.ResolvedAfter); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.ResolvedBefore != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "resolved_before", runtime.ParamLocationQuery, *params.ResolvedBefore); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Sort != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "sort", runtime.ParamLocationQuery, *params.Sort); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Order != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "order", runtime.ParamLocationQuery, *params.Order); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
 		if params.Limit != nil {
 
 			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
@@ -2679,6 +3389,9 @@ func WithBaseURL(baseURL string) ClientOption {
 
 // ClientWithResponsesInterface is the interface specification for the client with responses above.
 type ClientWithResponsesInterface interface {
+	// GetAvailabilityWithResponse request
+	GetAvailabilityWithResponse(ctx context.Context, params *GetAvailabilityParams, reqEditors ...RequestEditorFn) (*GetAvailabilityResponse, error)
+
 	// ListBundlesWithResponse request
 	ListBundlesWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListBundlesResponse, error)
 
@@ -2724,6 +3437,29 @@ type ClientWithResponsesInterface interface {
 	ListVenuesWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListVenuesResponse, error)
 }
 
+type GetAvailabilityResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *Availability
+	JSON500      *Internal
+}
+
+// Status returns HTTPResponse.Status
+func (r GetAvailabilityResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetAvailabilityResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
 type ListBundlesResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -2757,7 +3493,7 @@ type ListCandlesResponse struct {
 	JSON200      *CandleList
 	JSON400      *InvalidRequest
 	JSON401      *Unauthorized
-	JSON403      *ForbiddenPlan
+	JSON403      *Forbidden
 	JSON404      *NotFound
 	JSON429      *ErrorEnvelope
 	JSON500      *Internal
@@ -2840,7 +3576,7 @@ type ListFillsResponse struct {
 	JSON200      *FillList
 	JSON400      *InvalidRequest
 	JSON401      *Unauthorized
-	JSON403      *ForbiddenPlan
+	JSON403      *Forbidden
 	JSON404      *NotFound
 	JSON429      *ErrorEnvelope
 	JSON500      *Internal
@@ -3109,6 +3845,15 @@ func (r ListVenuesResponse) StatusCode() int {
 	return 0
 }
 
+// GetAvailabilityWithResponse request returning *GetAvailabilityResponse
+func (c *ClientWithResponses) GetAvailabilityWithResponse(ctx context.Context, params *GetAvailabilityParams, reqEditors ...RequestEditorFn) (*GetAvailabilityResponse, error) {
+	rsp, err := c.GetAvailability(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetAvailabilityResponse(rsp)
+}
+
 // ListBundlesWithResponse request returning *ListBundlesResponse
 func (c *ClientWithResponses) ListBundlesWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListBundlesResponse, error) {
 	rsp, err := c.ListBundles(ctx, reqEditors...)
@@ -3243,6 +3988,39 @@ func (c *ClientWithResponses) ListVenuesWithResponse(ctx context.Context, reqEdi
 	return ParseListVenuesResponse(rsp)
 }
 
+// ParseGetAvailabilityResponse parses an HTTP response from a GetAvailabilityWithResponse call
+func ParseGetAvailabilityResponse(rsp *http.Response) (*GetAvailabilityResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetAvailabilityResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest Availability
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Internal
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseListBundlesResponse parses an HTTP response from a ListBundlesWithResponse call
 func ParseListBundlesResponse(rsp *http.Response) (*ListBundlesResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -3340,7 +4118,7 @@ func ParseListCandlesResponse(rsp *http.Response) (*ListCandlesResponse, error) 
 		response.JSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenPlan
+		var dest Forbidden
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -3537,7 +4315,7 @@ func ParseListFillsResponse(rsp *http.Response) (*ListFillsResponse, error) {
 		response.JSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ForbiddenPlan
+		var dest Forbidden
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
