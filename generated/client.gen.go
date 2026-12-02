@@ -295,7 +295,7 @@ type Availability struct {
 	Default  AvailabilityDefault   `json:"default"`
 	Features []AvailabilityFeature `json:"features"`
 
-	// Policy The policy's name. embedded is production's, open staging's (no rule).
+	// Policy The policy's name: embedded is the service's own policy; open allows every venue on every action, with no rule.
 	Policy string `json:"policy"`
 
 	// PolicySha256 The sha256 of the policy document, so two answers from one document compare equal.
@@ -386,7 +386,11 @@ type BundleList struct {
 	Bundles []Bundle `json:"bundles"`
 
 	// LockedBundles Bundles locked behind a higher plan, for the upgrade prompt.
-	// Free always receives History and Builder entries here.
+	// Free receives History (while checkout sells it) and Builder
+	// entries, History a Builder entry, and Builder, while a snapshot
+	// it did not buy is the latest published, an entry for it: plan is
+	// pro, which includes it, and the description names History too
+	// while checkout sells it.
 	LockedBundles []LockedBundle `json:"locked_bundles"`
 }
 
@@ -694,14 +698,14 @@ type Market struct {
 	// withholds it.
 	FeeCategory *string `json:"fee_category"`
 
-	// FirstSeenAt Time Skewtape first stored this market, UTC: what
+	// FirstSeenAt Time skewtape first stored this market, UTC: what
 	// sort=first_seen_at orders by.
 	FirstSeenAt time.Time `json:"first_seen_at"`
 
-	// FirstTradeAt The first fill Skewtape holds for the market, UTC, not the venue's own record. Null for a market with no fill, and for every market of a venue whose fills Skewtape has not indexed yet.
+	// FirstTradeAt The first fill skewtape holds for the market, UTC, not the venue's own record. Null for a market with no fill, and for every market of a venue whose fills skewtape has not indexed yet.
 	FirstTradeAt *time.Time `json:"first_trade_at"`
 
-	// LastTradeAt The latest fill Skewtape holds for the market, UTC, not the venue's own record. Null for a market with no fill, and for every market of a venue whose fills Skewtape has not indexed yet.
+	// LastTradeAt The latest fill skewtape holds for the market, UTC, not the venue's own record. Null for a market with no fill, and for every market of a venue whose fills skewtape has not indexed yet.
 	LastTradeAt *time.Time `json:"last_trade_at"`
 
 	// MarketId Venue-native market identifier.
@@ -713,7 +717,7 @@ type Market struct {
 	// Outcomes Selectable outcomes with labels and token ids.
 	Outcomes []Outcome `json:"outcomes"`
 
-	// QualityFlags Markers Skewtape sets on a market to treat with care, such as oracle_unlisted (a Polymarket condition prepared by an oracle outside the listed set) or migration (a Polymarket Protocol V2 market that stands for an older one). Empty when there are none.
+	// QualityFlags Markers skewtape sets on a market to treat with care, such as oracle_unlisted (a Polymarket condition prepared by an oracle outside the listed set) or migration (a Polymarket Protocol V2 market that stands for an older one). Empty when there are none.
 	QualityFlags []string `json:"quality_flags"`
 
 	// Question Market question text as published by the venue.
@@ -746,7 +750,7 @@ type Market struct {
 
 	// VenueEventId The venue's own grouping key for sibling markets, when it
 	// publishes one: for Polymarket, the id of the event or of the
-	// neg-risk group the market belongs to. Not a Skewtape matched
+	// neg-risk group the market belongs to. Not a skewtape matched
 	// event id.
 	VenueEventId *string `json:"venue_event_id"`
 }
@@ -1124,7 +1128,7 @@ type Resolution struct {
 	// Outcome The outcome this event sets or proposes, when it sets one. The outcome's label on Polymarket (1 or 2), and its token_id on Kalshi (yes or no), where both outcomes can carry one label.
 	Outcome *string `json:"outcome"`
 
-	// ResolvedAt Time associated with this resolution step, UTC.
+	// ResolvedAt Time associated with this resolution step, UTC. Polymarket US publishes no settlement time, so for its rows this is the scheduled settlement bound: the earlier of the market's close time and its last update at the venue.
 	ResolvedAt *time.Time `json:"resolved_at"`
 
 	// SchemaVersion Data schema version for this row.
@@ -1196,7 +1200,7 @@ type VenueCoverage struct {
 
 // VenueKindRights defines model for VenueKindRights.
 type VenueKindRights struct {
-	// HistoryFrom Earliest time Skewtape holds this kind from, or null when unknown.
+	// HistoryFrom Earliest time skewtape holds this kind from, or null when unknown.
 	HistoryFrom *time.Time `json:"history_from"`
 
 	// Kind Data kind.
@@ -1234,7 +1238,7 @@ type VenueList struct {
 	// embedded is the one the data rights page describes.
 	GeoblockPolicy string `json:"geoblock_policy"`
 
-	// Planned Venues Skewtape plans to serve and does not serve yet, listed
+	// Planned Venues skewtape plans to serve and does not serve yet, listed
 	// alongside `data`, which holds only the venues it serves. Identity
 	// fields only: no rights, history or coverage. Empty when none is
 	// planned.
@@ -1410,7 +1414,7 @@ type ListMarketsParams struct {
 	Q *string `form:"q,omitempty" json:"q,omitempty"`
 
 	// Sort venue (the default) orders by (venue, market_id). close_at,
-	// updated_at and first_seen_at (the time Skewtape first stored the
+	// updated_at and first_seen_at (the time skewtape first stored the
 	// market) order by that field. Ties are broken by (venue,
 	// market_id).
 	Sort *ListMarketsParamsSort `form:"sort,omitempty" json:"sort,omitempty"`

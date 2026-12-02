@@ -18,9 +18,9 @@ on:
   push:
     tags:
       - "v*.*.*"
-  # A tag whose push started no run (api/v0.1.2, 15 Nov 2026) is published by
-  # hand on that tag: gh workflow run publish.yml --ref vX.Y.Z. A run on a
-  # branch stops at the version check.
+  # A tag whose push started no run is published by hand on that tag:
+  # gh workflow run publish.yml --ref vX.Y.Z. A run on a branch stops at the
+  # version check.
   workflow_dispatch:
 
 permissions:

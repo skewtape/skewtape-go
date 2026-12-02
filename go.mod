@@ -1,6 +1,6 @@
-// The module path is the SDK repository, github.com/skewtape/skewtape-go
-// (Olivier created it on 14 Nov 2026, private for now); release-sdks.yml
-// mirrors this package there and tags it, which is how go get finds it.
+// The module path is the SDK repository, github.com/skewtape/skewtape-go;
+// each release mirrors this package there and tags it, which is how go get
+// finds it.
 module github.com/skewtape/skewtape-go
 
 go 1.24.0

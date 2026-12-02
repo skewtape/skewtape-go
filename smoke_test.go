@@ -14,8 +14,8 @@ import (
 // /v1/venues, one matched event, then one page of its fills. While the
 // deployment has published no matched event yet, the list must still answer
 // 200, and one page of markets stands in as the data read. It runs only
-// when SKEWTAPE_SMOKE_BASE_URL names the deployment (staging before a
-// release), with a key of a plan that reads fills (Builder or Pro) in
+// when SKEWTAPE_SMOKE_BASE_URL names the deployment (production, as the
+// release runs it), with a key of a plan that reads fills (Builder or Pro) in
 // SKEWTAPE_API_KEY; otherwise it is skipped.
 func TestSmoke(t *testing.T) {
 	base := os.Getenv("SKEWTAPE_SMOKE_BASE_URL")

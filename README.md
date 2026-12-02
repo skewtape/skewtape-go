@@ -1,6 +1,6 @@
-# Skewtape Go SDK (beta)
+# skewtape Go SDK (beta)
 
-The Go client for the [Skewtape API](https://docs.skewtape.com): prediction market data across venues, with markets matched across them.
+The Go client for the [skewtape API](https://docs.skewtape.com): prediction market data across venues, with markets matched across them.
 
 **Beta, and generated.** The calls and types in `generated/` are generated from the API's OpenAPI spec by [oapi-codegen](https://github.com/oapi-codegen/oapi-codegen) v2.4.1 in client mode; nobody edits them, and the next release may change them. `client.go` and `stream.go` are the hand-written part: the API key, a `User-Agent`, retries, and the live feed.
 
@@ -59,7 +59,7 @@ Each call returns the decoded body for its status (`JSON200`, `JSON400`, `JSON40
 
 **Retries.** A GET the API answers 429 with the error code `rate_limited` (or with no error envelope, as a proxy's 429) is retried up to 3 times, after the response's `Retry-After` in seconds, or one second without it, as the Python and TypeScript SDKs do. A wait longer than 30 seconds is not waited for. Any other answer comes back at once: a `quota_exceeded` 429 (the month's quota returns at `resets_at`, so retrying cannot help), a 5xx, and a request that gets no answer. `WithMaxRetries` and `WithMaxRetryWait` change the count and the longest wait; `WithHTTPClient` and `WithBaseURL` the rest.
 
-**What each request gets** is decided by Skewtape's data policy, per venue: a row may come with fields withheld (`blocked` and `block_reason_code` say why) or be left out. See [Data rights and geoblocking](https://docs.skewtape.com/rights).
+**What each request gets** is decided by skewtape's data policy, per venue: a row may come with fields withheld (`blocked` and `block_reason_code` say why) or be left out. See [Data rights and geoblocking](https://docs.skewtape.com/rights).
 
 ## Live feed
 
@@ -96,8 +96,8 @@ The major and minor follow the API's version; the patch is the SDK's own. A rele
 
 ## For maintainers
 
-The generated client is staged in the tape repository (`sdk/go`) and regenerated there from the public spec (`scripts/sdk-generate-go-rust.sh`); `scripts/sdk-check-go-rust.sh` fails on any hand edit in `generated/`. `go test ./...` runs the client's tests, among them `TestDecodesTheSharedTestdata`, which decodes each response in `testdata/` (the goldens every Skewtape SDK runs against); `TestSmoke` runs against a deployment when `SKEWTAPE_SMOKE_BASE_URL` and `SKEWTAPE_API_KEY` are set.
+The generated client is staged in the tape repository (`sdk/go`) and regenerated there from the public spec (`scripts/sdk-generate-go-rust.sh`); `scripts/sdk-check-go-rust.sh` fails on any hand edit in `generated/`. `go test ./...` runs the client's tests, among them `TestDecodesTheSharedTestdata`, which decodes each response in `testdata/` (the goldens every skewtape SDK runs against); `TestSmoke` runs against a deployment when `SKEWTAPE_SMOKE_BASE_URL` and `SKEWTAPE_API_KEY` are set.
 
 ## Licence
 
-MIT, copyright 2026 Blockbrainers SAS (Skewtape): see [LICENSE](LICENSE).
+MIT, copyright 2026 Blockbrainers SAS (skewtape): see [LICENSE](LICENSE).
