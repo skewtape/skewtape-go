@@ -72,6 +72,7 @@ const (
 const (
 	Complement FeeFormula = "complement"
 	FlatBps    FeeFormula = "flat_bps"
+	MinPrice   FeeFormula = "min_price"
 	Quadratic  FeeFormula = "quadratic"
 	Zero       FeeFormula = "zero"
 )

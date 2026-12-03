@@ -66,7 +66,7 @@ Each call returns the decoded body for its status (`JSON200`, `JSON400`, `JSON40
 `c.Stream(ctx, skewtape.StreamOptions{Topics: ...})` reads the [live feed](https://docs.skewtape.com/feed) (Builder and Pro) and reconnects by itself: it resumes from the last event it gave you, so nothing is missed or given twice, waits longer after each failed connection (1 second doubling to 30, with jitter), and drops a trade it already gave you, by `(venue, tx_hash, log_index)`. It gives you the server's messages: `event`, `snapshot`, `resync`, and the errors that leave the connection running. An error reconnecting cannot fix (a bad key, a plan without the feed or the topic, a certificate it cannot verify) ends it with a `*skewtape.StreamError`; `errors.Is(err, skewtape.ErrAuthentication)` and the other kinds say which.
 
 ```go
-st, err := c.Stream(ctx, skewtape.StreamOptions{Topics: []string{"trades"}, Venues: []string{"kalshi"}})
+st, err := c.Stream(ctx, skewtape.StreamOptions{Topics: []string{"trades"}, Venues: []string{"limitless"}})
 if err != nil {
 	log.Fatal(err)
 }
