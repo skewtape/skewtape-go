@@ -38,7 +38,7 @@ const (
 	// no key is given.
 	APIKeyEnv = "SKEWTAPE_API_KEY" //nolint:gosec // G101: a variable's name, not a key
 	// Version is this SDK's version: its major and minor are the API's.
-	Version = "0.1.10"
+	Version = "0.1.11"
 
 	defaultMaxRetries   = 3
 	defaultMaxRetryWait = 30 * time.Second

@@ -70,11 +70,12 @@ const (
 
 // Defines values for FeeFormula.
 const (
-	Complement FeeFormula = "complement"
-	FlatBps    FeeFormula = "flat_bps"
-	MinPrice   FeeFormula = "min_price"
-	Quadratic  FeeFormula = "quadratic"
-	Zero       FeeFormula = "zero"
+	Complement        FeeFormula = "complement"
+	FlatBps           FeeFormula = "flat_bps"
+	MinPrice          FeeFormula = "min_price"
+	NotionalQuadratic FeeFormula = "notional_quadratic"
+	Quadratic         FeeFormula = "quadratic"
+	Zero              FeeFormula = "zero"
 )
 
 // Defines values for FeeRounding.
@@ -700,7 +701,10 @@ type Market struct {
 	FeeCategory *string `json:"fee_category"`
 
 	// FirstSeenAt Time skewtape first stored this market, UTC: what
-	// sort=first_seen_at orders by.
+	// sort=first_seen_at orders by. On Limitless, Myriad and
+	// Predict.fun, whose markets are read from a chain, it is the time
+	// the market was created on chain, which can be before skewtape
+	// read it.
 	FirstSeenAt time.Time `json:"first_seen_at"`
 
 	// FirstTradeAt The first fill skewtape holds for the market, UTC, not the venue's own record. Null for a market with no fill, and for every market of a venue whose fills skewtape has not indexed yet.
@@ -1416,7 +1420,8 @@ type ListMarketsParams struct {
 
 	// Sort venue (the default) orders by (venue, market_id). close_at,
 	// updated_at and first_seen_at (the time skewtape first stored the
-	// market) order by that field. Ties are broken by (venue,
+	// market or, on a venue read from a chain, the time it was created
+	// there) order by that field. Ties are broken by (venue,
 	// market_id).
 	Sort *ListMarketsParamsSort `form:"sort,omitempty" json:"sort,omitempty"`
 
