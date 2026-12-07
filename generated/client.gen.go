@@ -70,6 +70,7 @@ const (
 
 // Defines values for FeeFormula.
 const (
+	CentBucketBps     FeeFormula = "cent_bucket_bps"
 	Complement        FeeFormula = "complement"
 	FlatBps           FeeFormula = "flat_bps"
 	MinPrice          FeeFormula = "min_price"
@@ -100,8 +101,9 @@ const (
 
 // Defines values for FillSide.
 const (
-	Buy  FillSide = "buy"
-	Sell FillSide = "sell"
+	Buy     FillSide = "buy"
+	Sell    FillSide = "sell"
+	Unknown FillSide = "unknown"
 )
 
 // Defines values for MarketSourceKind.
@@ -621,7 +623,7 @@ type Fill struct {
 	// SchemaVersion Data schema version for this row.
 	SchemaVersion string `json:"schema_version"`
 
-	// Side Buy or sell from the taker view.
+	// Side Buy or sell from the taker view; unknown when the venue publishes no side for its trades. More values may be added: a client keeps one it does not know as it is.
 	Side FillSide `json:"side"`
 
 	// SizeRaw Exact size in venue raw units.
@@ -649,7 +651,7 @@ type FillLeg string
 // FillMatchModel How the trade was matched: clob for an order book match, amm for a trade against an automated market maker pool, where the row is the whole trade with the pool as maker. Rows written before 1.2.0 are clob.
 type FillMatchModel string
 
-// FillSide Buy or sell from the taker view.
+// FillSide Buy or sell from the taker view; unknown when the venue publishes no side for its trades. More values may be added: a client keeps one it does not know as it is.
 type FillSide string
 
 // FillList defines model for FillList.
@@ -786,6 +788,25 @@ type MatchedEvent struct {
 	// EventId Stable matched event identifier.
 	EventId string `json:"event_id"`
 
+	// Links The links between this event's active members, one per two
+	// members, ordered by a then b (venue, then market id, in byte
+	// order): one link for two
+	// members, three for three. Two members the matcher has not
+	// compared yet have a link whose every flag is null. Empty when
+	// no link is on record for the event: a retired event. Added in
+	// schema 1.15.0.
+	Links []MatchedEventLink `json:"links"`
+
+	// MatchedAfterResolution True when this matched event was first published after every
+	// member market already had its final word (resolved or voided):
+	// the match was made once the outcomes were known, by historical
+	// matching or by a late review. False for an event published while
+	// a member was still open. Set once, at first publication, and
+	// never moved. A backtest that must not use a match nobody had
+	// while the markets traded keeps the events where it is false.
+	// Added in schema 1.17.0.
+	MatchedAfterResolution bool `json:"matched_after_resolution"`
+
 	// Members Member markets, at least two.
 	Members []MatchedEventMember `json:"members"`
 
@@ -805,7 +826,7 @@ type MatchedEvent struct {
 	// ResolutionEqual True only if all active members resolve identically.
 	ResolutionEqual bool `json:"resolution_equal"`
 
-	// ResolutionSource Source text the event resolves on.
+	// ResolutionSource The source the event resolves on, in a member's own words from its question or rules, as the matcher read them. It is the source named by the member question_canonical was first written from, or, when that member names none, by the first other active member that does. When members name different sources, rule_note and rule_variant_notes say so. Null when no member names one, or when no member whose question and rules_text the data policy ships for this request states those words.
 	ResolutionSource *string `json:"resolution_source"`
 
 	// ResolvesAt Expected resolution time, UTC.
@@ -814,7 +835,10 @@ type MatchedEvent struct {
 	// ReviewedAt Time of the review decision, UTC.
 	ReviewedAt time.Time `json:"reviewed_at"`
 
-	// Reviewer Name or id of the reviewer who approved this matched event.
+	// Reviewer Who approved this matched event: auto: and the policy version when it
+	// was published automatically, agent: and a model's name when a
+	// reviewing model approved it, or skewtape review when a person did.
+	// It names the role, never the person.
 	Reviewer string `json:"reviewer"`
 
 	// ReviewerNotes The matcher's notes on this event: for each link between its
@@ -841,6 +865,64 @@ type MatchedEvent struct {
 
 // MatchedEventStatus Review status of the matched event.
 type MatchedEventStatus string
+
+// MatchedEventLink One link of a matched event: two of its active members and what the
+// two markets agree on, as ten flags. A flag is true when nothing found
+// differs on that aspect. It is false when a difference is stated on
+// it: one of the matcher's models names it, with quotes the matcher
+// checked word for word, or an exact check of code finds one (the two
+// deadlines, the two thresholds' numbers after unit conversion, the
+// numbers of outcomes). It is null when it is not known: the code
+// could not compare the aspect, the two markets word it differently
+// and no model settles it, or the answer that would say is not there.
+// The code's reading of words alone (two subjects, measures, sources
+// or comparators that read differently) never makes a flag false. An
+// aspect neither market has is true (two markets with no threshold do
+// not differ in threshold). The flags are derived by code
+// from what the matcher stored when it compared the two markets. They
+// describe the link: resolution_equal, confidence and membership do
+// not read them, and a flag can be false on an event that resolves
+// equally.
+type MatchedEventLink struct {
+	// A Key (venue:market_id) of one of the two members, the first of the two by venue then market id, in byte order.
+	A string `json:"a"`
+
+	// B Key (venue:market_id) of the other member.
+	B string `json:"b"`
+
+	// FlagsVersion Version of the rule that derived this link's flags. A change to a flag's rule raises it and every link is derived again, so two snapshots of the data show when the derivation changed.
+	FlagsVersion int32 `json:"flags_version"`
+
+	// SameComparator The same comparison, directly or as exact complements (above against at or below, the outcome maps crossed). Two comparators that read as two comparisons (above against at or above) are never false on that reading alone. Null when not known.
+	SameComparator *bool `json:"same_comparator"`
+
+	// SameDay The two deadlines are written on one calendar day, each in its own time zone. Null when not known.
+	SameDay *bool `json:"same_day"`
+
+	// SameMeasure The same quantity is read: a close on both, not a close against a daily high. Null when not known.
+	SameMeasure *bool `json:"same_measure"`
+
+	// SameOtherTerms No difference outside the nine aspects of the other flags, and none a model names in how the deadline is written where the two deadlines are one instant. Null when not known.
+	SameOtherTerms *bool `json:"same_other_terms"`
+
+	// SameOutcomes The same outcomes, mapped one to one. Null when not known.
+	SameOutcomes *bool `json:"same_outcomes"`
+
+	// SameSource The same settlement source. Two source names that differ in words are never false on that reading alone. Null when not known.
+	SameSource *bool `json:"same_source"`
+
+	// SameSubject The same thing is asked about. Null when not known.
+	SameSubject *bool `json:"same_subject"`
+
+	// SameThreshold The same number after unit conversion. True when neither market has a threshold. Null when not known.
+	SameThreshold *bool `json:"same_threshold"`
+
+	// SameTime The two deadlines are one instant, at most one minute apart. Where both deadlines are known as instants, the instants alone decide it. Null when not known.
+	SameTime *bool `json:"same_time"`
+
+	// SameVoidRules The same rules for voiding or refunding. Null when not known.
+	SameVoidRules *bool `json:"same_void_rules"`
+}
 
 // MatchedEventList defines model for MatchedEventList.
 type MatchedEventList struct {
@@ -912,6 +994,21 @@ type Pair struct {
 	// Confidence Match confidence from 0 to 1.
 	Confidence float64 `json:"confidence"`
 
+	// Links The link between the two members, with its ten flags. Empty
+	// when no link is on record for the event: a retired event. Added
+	// in schema 1.15.0.
+	Links []MatchedEventLink `json:"links"`
+
+	// MatchedAfterResolution True when this matched event was first published after every
+	// member market already had its final word (resolved or voided):
+	// the match was made once the outcomes were known, by historical
+	// matching or by a late review. False for an event published while
+	// a member was still open. Set once, at first publication, and
+	// never moved. A backtest that must not use a match nobody had
+	// while the markets traded keeps the events where it is false.
+	// Added in schema 1.17.0.
+	MatchedAfterResolution bool `json:"matched_after_resolution"`
+
 	// Members The two active member markets.
 	Members []PairMember `json:"members"`
 
@@ -935,7 +1032,10 @@ type Pair struct {
 	// ReviewedAt Time of the review decision, UTC.
 	ReviewedAt time.Time `json:"reviewed_at"`
 
-	// Reviewer Name or id of the reviewer who approved this pair.
+	// Reviewer Who approved this pair: auto: and the policy version when it
+	// was published automatically, agent: and a model's name when a
+	// reviewing model approved it, or skewtape review when a person did.
+	// It names the role, never the person.
 	Reviewer string `json:"reviewer"`
 
 	// ReviewerNotes The matcher's notes on this event: for each link between its
@@ -1148,7 +1248,12 @@ type Resolution struct {
 	// SourceRef Transaction hash or API reference for this event.
 	SourceRef *string `json:"source_ref"`
 
-	// SourceText Source text that explains the resolution step.
+	// SourceText Text the venue gives on this step: Kalshi's market rules; on
+	// Limitless, Myriad, Opinion, Polymarket and predict.fun, whose steps
+	// carry no text of their own, the market's rules as skewtape stored
+	// them; on Polymarket US the settlement price it read; on Hyperliquid
+	// its settlement details. Null where there is none, and where the
+	// data policy withholds the venue's rules_text for your request.
 	SourceText *string `json:"source_text"`
 
 	// Venue Venue key that owns this market.
@@ -1256,8 +1361,41 @@ type Cursor = string
 // Limit defines model for Limit.
 type Limit = int
 
+// MatchedAfterResolution defines model for MatchedAfterResolution.
+type MatchedAfterResolution = bool
+
 // Order defines model for Order.
 type Order string
+
+// SameComparator defines model for SameComparator.
+type SameComparator = bool
+
+// SameDay defines model for SameDay.
+type SameDay = bool
+
+// SameMeasure defines model for SameMeasure.
+type SameMeasure = bool
+
+// SameOtherTerms defines model for SameOtherTerms.
+type SameOtherTerms = bool
+
+// SameOutcomes defines model for SameOutcomes.
+type SameOutcomes = bool
+
+// SameSource defines model for SameSource.
+type SameSource = bool
+
+// SameSubject defines model for SameSubject.
+type SameSubject = bool
+
+// SameThreshold defines model for SameThreshold.
+type SameThreshold = bool
+
+// SameTime defines model for SameTime.
+type SameTime = bool
+
+// SameVoidRules defines model for SameVoidRules.
+type SameVoidRules = bool
 
 // Forbidden defines model for Forbidden.
 type Forbidden = ErrorEnvelope
@@ -1466,6 +1604,72 @@ type ListMatchedEventsParams struct {
 	// event_id.
 	Sort *ListMatchedEventsParamsSort `form:"sort,omitempty" json:"sort,omitempty"`
 
+	// SameSubject Link flag filter. true keeps the matched events whose every link has
+	// same_subject true; false keeps those with at least one link where it
+	// is false. An event where it is null on a link and false on none is
+	// in neither, and so is an event with no link on record. The flag: The same thing is asked about.
+	SameSubject *SameSubject `form:"same_subject,omitempty" json:"same_subject,omitempty"`
+
+	// SameMeasure Link flag filter. true keeps the matched events whose every link has
+	// same_measure true; false keeps those with at least one link where it
+	// is false. An event where it is null on a link and false on none is
+	// in neither, and so is an event with no link on record. The flag: The same quantity is read: a close on both, not a close against a daily high.
+	SameMeasure *SameMeasure `form:"same_measure,omitempty" json:"same_measure,omitempty"`
+
+	// SameComparator Link flag filter. true keeps the matched events whose every link has
+	// same_comparator true; false keeps those with at least one link where it
+	// is false. An event where it is null on a link and false on none is
+	// in neither, and so is an event with no link on record. The flag: The same comparison, directly or as exact complements (above against at or below, the outcome maps crossed). Two comparators that read as two comparisons (above against at or above) are never false on that reading alone.
+	SameComparator *SameComparator `form:"same_comparator,omitempty" json:"same_comparator,omitempty"`
+
+	// SameThreshold Link flag filter. true keeps the matched events whose every link has
+	// same_threshold true; false keeps those with at least one link where it
+	// is false. An event where it is null on a link and false on none is
+	// in neither, and so is an event with no link on record. The flag: The same number after unit conversion. True when neither market has a threshold.
+	SameThreshold *SameThreshold `form:"same_threshold,omitempty" json:"same_threshold,omitempty"`
+
+	// SameDay Link flag filter. true keeps the matched events whose every link has
+	// same_day true; false keeps those with at least one link where it
+	// is false. An event where it is null on a link and false on none is
+	// in neither, and so is an event with no link on record. The flag: The two deadlines are written on one calendar day, each in its own time zone.
+	SameDay *SameDay `form:"same_day,omitempty" json:"same_day,omitempty"`
+
+	// SameTime Link flag filter. true keeps the matched events whose every link has
+	// same_time true; false keeps those with at least one link where it
+	// is false. An event where it is null on a link and false on none is
+	// in neither, and so is an event with no link on record. The flag: The two deadlines are one instant, at most one minute apart. Where both deadlines are known as instants, the instants alone decide it.
+	SameTime *SameTime `form:"same_time,omitempty" json:"same_time,omitempty"`
+
+	// SameSource Link flag filter. true keeps the matched events whose every link has
+	// same_source true; false keeps those with at least one link where it
+	// is false. An event where it is null on a link and false on none is
+	// in neither, and so is an event with no link on record. The flag: The same settlement source. Two source names that differ in words are never false on that reading alone.
+	SameSource *SameSource `form:"same_source,omitempty" json:"same_source,omitempty"`
+
+	// SameOutcomes Link flag filter. true keeps the matched events whose every link has
+	// same_outcomes true; false keeps those with at least one link where it
+	// is false. An event where it is null on a link and false on none is
+	// in neither, and so is an event with no link on record. The flag: The same outcomes, mapped one to one.
+	SameOutcomes *SameOutcomes `form:"same_outcomes,omitempty" json:"same_outcomes,omitempty"`
+
+	// SameVoidRules Link flag filter. true keeps the matched events whose every link has
+	// same_void_rules true; false keeps those with at least one link where it
+	// is false. An event where it is null on a link and false on none is
+	// in neither, and so is an event with no link on record. The flag: The same rules for voiding or refunding.
+	SameVoidRules *SameVoidRules `form:"same_void_rules,omitempty" json:"same_void_rules,omitempty"`
+
+	// SameOtherTerms Link flag filter. true keeps the matched events whose every link has
+	// same_other_terms true; false keeps those with at least one link where it
+	// is false. An event where it is null on a link and false on none is
+	// in neither, and so is an event with no link on record. The flag: No difference outside the nine aspects of the other flags, and none a model names in how the deadline is written where the two deadlines are one instant.
+	SameOtherTerms *SameOtherTerms `form:"same_other_terms,omitempty" json:"same_other_terms,omitempty"`
+
+	// MatchedAfterResolution true keeps the matched events first published after every member
+	// market already had its final word (resolved or voided); false keeps
+	// those published while a member was still open. A backtest that must
+	// not use a match nobody had while the markets traded passes false.
+	MatchedAfterResolution *MatchedAfterResolution `form:"matched_after_resolution,omitempty" json:"matched_after_resolution,omitempty"`
+
 	// Order asc (the default) or desc, for the sort and its tie-breakers alike.
 	// Rows with no value for the sort come last in both orders.
 	Order *ListMatchedEventsParamsOrder `form:"order,omitempty" json:"order,omitempty"`
@@ -1501,6 +1705,72 @@ type ListPairsParams struct {
 	// the time the matched event was first published, ties broken by
 	// event_id.
 	Sort *ListPairsParamsSort `form:"sort,omitempty" json:"sort,omitempty"`
+
+	// SameSubject Link flag filter. true keeps the matched events whose every link has
+	// same_subject true; false keeps those with at least one link where it
+	// is false. An event where it is null on a link and false on none is
+	// in neither, and so is an event with no link on record. The flag: The same thing is asked about.
+	SameSubject *SameSubject `form:"same_subject,omitempty" json:"same_subject,omitempty"`
+
+	// SameMeasure Link flag filter. true keeps the matched events whose every link has
+	// same_measure true; false keeps those with at least one link where it
+	// is false. An event where it is null on a link and false on none is
+	// in neither, and so is an event with no link on record. The flag: The same quantity is read: a close on both, not a close against a daily high.
+	SameMeasure *SameMeasure `form:"same_measure,omitempty" json:"same_measure,omitempty"`
+
+	// SameComparator Link flag filter. true keeps the matched events whose every link has
+	// same_comparator true; false keeps those with at least one link where it
+	// is false. An event where it is null on a link and false on none is
+	// in neither, and so is an event with no link on record. The flag: The same comparison, directly or as exact complements (above against at or below, the outcome maps crossed). Two comparators that read as two comparisons (above against at or above) are never false on that reading alone.
+	SameComparator *SameComparator `form:"same_comparator,omitempty" json:"same_comparator,omitempty"`
+
+	// SameThreshold Link flag filter. true keeps the matched events whose every link has
+	// same_threshold true; false keeps those with at least one link where it
+	// is false. An event where it is null on a link and false on none is
+	// in neither, and so is an event with no link on record. The flag: The same number after unit conversion. True when neither market has a threshold.
+	SameThreshold *SameThreshold `form:"same_threshold,omitempty" json:"same_threshold,omitempty"`
+
+	// SameDay Link flag filter. true keeps the matched events whose every link has
+	// same_day true; false keeps those with at least one link where it
+	// is false. An event where it is null on a link and false on none is
+	// in neither, and so is an event with no link on record. The flag: The two deadlines are written on one calendar day, each in its own time zone.
+	SameDay *SameDay `form:"same_day,omitempty" json:"same_day,omitempty"`
+
+	// SameTime Link flag filter. true keeps the matched events whose every link has
+	// same_time true; false keeps those with at least one link where it
+	// is false. An event where it is null on a link and false on none is
+	// in neither, and so is an event with no link on record. The flag: The two deadlines are one instant, at most one minute apart. Where both deadlines are known as instants, the instants alone decide it.
+	SameTime *SameTime `form:"same_time,omitempty" json:"same_time,omitempty"`
+
+	// SameSource Link flag filter. true keeps the matched events whose every link has
+	// same_source true; false keeps those with at least one link where it
+	// is false. An event where it is null on a link and false on none is
+	// in neither, and so is an event with no link on record. The flag: The same settlement source. Two source names that differ in words are never false on that reading alone.
+	SameSource *SameSource `form:"same_source,omitempty" json:"same_source,omitempty"`
+
+	// SameOutcomes Link flag filter. true keeps the matched events whose every link has
+	// same_outcomes true; false keeps those with at least one link where it
+	// is false. An event where it is null on a link and false on none is
+	// in neither, and so is an event with no link on record. The flag: The same outcomes, mapped one to one.
+	SameOutcomes *SameOutcomes `form:"same_outcomes,omitempty" json:"same_outcomes,omitempty"`
+
+	// SameVoidRules Link flag filter. true keeps the matched events whose every link has
+	// same_void_rules true; false keeps those with at least one link where it
+	// is false. An event where it is null on a link and false on none is
+	// in neither, and so is an event with no link on record. The flag: The same rules for voiding or refunding.
+	SameVoidRules *SameVoidRules `form:"same_void_rules,omitempty" json:"same_void_rules,omitempty"`
+
+	// SameOtherTerms Link flag filter. true keeps the matched events whose every link has
+	// same_other_terms true; false keeps those with at least one link where it
+	// is false. An event where it is null on a link and false on none is
+	// in neither, and so is an event with no link on record. The flag: No difference outside the nine aspects of the other flags, and none a model names in how the deadline is written where the two deadlines are one instant.
+	SameOtherTerms *SameOtherTerms `form:"same_other_terms,omitempty" json:"same_other_terms,omitempty"`
+
+	// MatchedAfterResolution true keeps the matched events first published after every member
+	// market already had its final word (resolved or voided); false keeps
+	// those published while a member was still open. A backtest that must
+	// not use a match nobody had while the markets traded passes false.
+	MatchedAfterResolution *MatchedAfterResolution `form:"matched_after_resolution,omitempty" json:"matched_after_resolution,omitempty"`
 
 	// Order asc (the default) or desc, for the sort and its tie-breakers alike.
 	// Rows with no value for the sort come last in both orders.
@@ -2830,6 +3100,182 @@ func NewListMatchedEventsRequest(server string, params *ListMatchedEventsParams)
 
 		}
 
+		if params.SameSubject != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "same_subject", runtime.ParamLocationQuery, *params.SameSubject); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.SameMeasure != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "same_measure", runtime.ParamLocationQuery, *params.SameMeasure); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.SameComparator != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "same_comparator", runtime.ParamLocationQuery, *params.SameComparator); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.SameThreshold != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "same_threshold", runtime.ParamLocationQuery, *params.SameThreshold); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.SameDay != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "same_day", runtime.ParamLocationQuery, *params.SameDay); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.SameTime != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "same_time", runtime.ParamLocationQuery, *params.SameTime); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.SameSource != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "same_source", runtime.ParamLocationQuery, *params.SameSource); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.SameOutcomes != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "same_outcomes", runtime.ParamLocationQuery, *params.SameOutcomes); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.SameVoidRules != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "same_void_rules", runtime.ParamLocationQuery, *params.SameVoidRules); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.SameOtherTerms != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "same_other_terms", runtime.ParamLocationQuery, *params.SameOtherTerms); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.MatchedAfterResolution != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "matched_after_resolution", runtime.ParamLocationQuery, *params.MatchedAfterResolution); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
 		if params.Order != nil {
 
 			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "order", runtime.ParamLocationQuery, *params.Order); err != nil {
@@ -3012,6 +3458,182 @@ func NewListPairsRequest(server string, params *ListPairsParams) (*http.Request,
 		if params.Sort != nil {
 
 			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "sort", runtime.ParamLocationQuery, *params.Sort); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.SameSubject != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "same_subject", runtime.ParamLocationQuery, *params.SameSubject); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.SameMeasure != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "same_measure", runtime.ParamLocationQuery, *params.SameMeasure); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.SameComparator != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "same_comparator", runtime.ParamLocationQuery, *params.SameComparator); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.SameThreshold != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "same_threshold", runtime.ParamLocationQuery, *params.SameThreshold); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.SameDay != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "same_day", runtime.ParamLocationQuery, *params.SameDay); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.SameTime != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "same_time", runtime.ParamLocationQuery, *params.SameTime); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.SameSource != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "same_source", runtime.ParamLocationQuery, *params.SameSource); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.SameOutcomes != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "same_outcomes", runtime.ParamLocationQuery, *params.SameOutcomes); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.SameVoidRules != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "same_void_rules", runtime.ParamLocationQuery, *params.SameVoidRules); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.SameOtherTerms != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "same_other_terms", runtime.ParamLocationQuery, *params.SameOtherTerms); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.MatchedAfterResolution != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "matched_after_resolution", runtime.ParamLocationQuery, *params.MatchedAfterResolution); err != nil {
 				return nil, err
 			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
 				return nil, err

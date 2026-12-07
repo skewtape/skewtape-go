@@ -12,6 +12,14 @@ go get github.com/skewtape/skewtape-go
 
 Go 1.24 or later.
 
+## Upgrade from 0.1.11 or earlier
+
+From a date the [changelog](https://docs.skewtape.com/changelog) gives, skewtape serves Polymarket US fills, whose `side` is `unknown`: the venue publishes no side. Every version of this module decodes such a fill as it was sent, and a fee formula it does not name, such as `cent_bucket_bps` (Myriad's order book), the same way, so nothing breaks at run time. v0.1.12 adds the constant `generated.Unknown`. Give a `switch` on a fill's side a `default` case:
+
+```bash
+go get github.com/skewtape/skewtape-go@latest
+```
+
 ## Use
 
 ```go
@@ -60,6 +68,8 @@ Each call returns the decoded body for its status (`JSON200`, `JSON400`, `JSON40
 **Retries.** A GET the API answers 429 with the error code `rate_limited` (or with no error envelope, as a proxy's 429) is retried up to 3 times, after the response's `Retry-After` in seconds, or one second without it, as the Python and TypeScript SDKs do. A wait longer than 30 seconds is not waited for. Any other answer comes back at once: a `quota_exceeded` 429 (the month's quota returns at `resets_at`, so retrying cannot help), a 5xx, and a request that gets no answer. `WithMaxRetries` and `WithMaxRetryWait` change the count and the longest wait; `WithHTTPClient` and `WithBaseURL` the rest.
 
 **What each request gets** is decided by skewtape's data policy, per venue: a row may come with fields withheld (`blocked` and `block_reason_code` say why) or be left out. See [Data rights and geoblocking](https://docs.skewtape.com/rights).
+
+**Values the API adds later.** An enum is a string type with constants: `generated.FillSide` has `generated.Buy`, `generated.Sell` and `generated.Unknown`, the side of a trade whose venue publishes none. A value this version has no constant for decodes as that string and encodes back unchanged, so it never fails a call. Give a `switch` on such a field a `default` case.
 
 ## Live feed
 
