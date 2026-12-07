@@ -2,7 +2,7 @@
 
 The Go client for the [skewtape API](https://docs.skewtape.com): prediction market data across venues, with markets matched across them.
 
-**Beta, and generated.** The calls and types in `generated/` are generated from the API's OpenAPI spec by [oapi-codegen](https://github.com/oapi-codegen/oapi-codegen) v2.4.1 in client mode; nobody edits them, and the next release may change them. `client.go` and `stream.go` are the hand-written part: the API key, a `User-Agent`, retries, and the live feed.
+**Beta, and generated.** The calls and types in `generated/` are generated from the API's OpenAPI spec by [oapi-codegen](https://github.com/oapi-codegen/oapi-codegen) v2.4.1 in client mode; nobody edits them, and the next release may change them. `client.go`, `list.go` and `stream.go` are the hand-written part: the API key, a `User-Agent`, retries, lists across pages, and the live feed.
 
 ## Install
 
@@ -64,6 +64,27 @@ func main() {
 ```
 
 Each call returns the decoded body for its status (`JSON200`, `JSON400`, `JSON401`, `JSON403`, `JSON404`, `JSON429`, ...), with `StatusCode()` and the raw `Body`. An error body is the API's error envelope: `error.code`, `error.message` and `error.docs_url` say what happened and what to do.
+
+**Lists, two ways.** The plain call works as it always has: one generated call reads one page, and its `Limit` is that page's size (100 by default, 1,000 at most), so `Limit` 5 above is five events in one call. The answer's `NextCursor` leads to the next page: pass it back as `Cursor`. The other way is `skewtape.List` (from v0.1.13), which runs a call page after page and hands over the items, as the lists of the Python and TypeScript SDKs do. `skewtape.WithLimit(n)` is the most items the list returns: reading stops once they are in hand, and each call asks for no more than what is left, so a limit of up to 1,000 is one call. Without it the list is every item, a page a call, each against your plan's monthly calls. `skewtape.WithPageSize(n)` (1 to 1,000, 100 by default) is how many items one call asks for: it changes the number of calls, never the items. `skewtape.First` reads the first item in one call.
+
+```go
+page := func(ctx context.Context, cursor *string, size int) ([]generated.Market, *string, error) {
+	resp, err := c.ListMarketsWithResponse(ctx, &generated.ListMarketsParams{Limit: &size, Cursor: cursor})
+	if err != nil {
+		return nil, nil, err
+	}
+	if resp.JSON200 == nil {
+		return nil, nil, fmt.Errorf("%d: %s", resp.StatusCode(), resp.Body)
+	}
+	return resp.JSON200.Data, resp.JSON200.NextCursor, nil
+}
+for m, err := range skewtape.List(ctx, page, skewtape.WithLimit(2)) { // two markets, one call
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(m.MarketId)
+}
+```
 
 **Retries.** A GET the API answers 429 with the error code `rate_limited` (or with no error envelope, as a proxy's 429) is retried up to 3 times, after the response's `Retry-After` in seconds, or one second without it, as the Python and TypeScript SDKs do. A wait longer than 30 seconds is not waited for. Any other answer comes back at once: a `quota_exceeded` 429 (the month's quota returns at `resets_at`, so retrying cannot help), a 5xx, and a request that gets no answer. `WithMaxRetries` and `WithMaxRetryWait` change the count and the longest wait; `WithHTTPClient` and `WithBaseURL` the rest.
 
