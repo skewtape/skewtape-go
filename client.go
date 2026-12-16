@@ -3,11 +3,12 @@
 //
 // The calls are generated into package generated, which nobody edits: the
 // tape repository regenerates it from the spec. This package adds what every
-// call needs: the API key, a User-Agent, and retries of a GET the API asks to
-// slow down, as the Python and TypeScript SDKs do: a 429 whose error code is
-// rate_limited, or that carries no error envelope (a proxy's). Any other
-// answer, a quota_exceeded 429 included, and a request that gets no answer
-// return at once.
+// call needs: the API key, a User-Agent, and retries of a GET, as the Python
+// and TypeScript SDKs do: one the API asks to slow down, a 429 whose error
+// code is rate_limited, or that carries no error envelope (a proxy's); and a
+// 503, which the API answers when it could not reach its database for a
+// moment. Any other answer, a quota_exceeded 429 included, and a request that
+// gets no answer return at once.
 //
 //	c, err := skewtape.New() // the key from SKEWTAPE_API_KEY
 //	resp, err := c.ListVenuesWithResponse(ctx)
@@ -38,14 +39,15 @@ const (
 	// no key is given.
 	APIKeyEnv = "SKEWTAPE_API_KEY" //nolint:gosec // G101: a variable's name, not a key
 	// Version is this SDK's version: its major and minor are the API's.
-	Version = "0.1.13"
+	Version = "0.1.14"
 
 	defaultMaxRetries   = 3
 	defaultMaxRetryWait = 30 * time.Second
-	// defaultRetryWait is the wait before retrying a 429 that gives no
-	// Retry-After, as in the Python and TypeScript SDKs.
+	// defaultRetryWait is the wait before retrying a 429 or a 503 that gives
+	// no Retry-After, as in the Python and TypeScript SDKs.
 	defaultRetryWait = time.Second
-	// maxEnvelope bounds how much of a 429's body is read for its error code.
+	// maxEnvelope bounds how much of a 429's body is read for its error code,
+	// and how much of a body is read and dropped before a retry.
 	maxEnvelope = 64 << 10
 )
 
@@ -87,8 +89,8 @@ func WithBaseURL(url string) Option { return func(c *config) { c.baseURL = url }
 // is wrapped with the retries. http.DefaultClient's transport by default.
 func WithHTTPClient(hc *http.Client) Option { return func(c *config) { c.httpClient = hc } }
 
-// WithMaxRetries sets how many times a rate-limited GET is retried, 3 by
-// default; 0 retries nothing.
+// WithMaxRetries sets how many times a GET is sent again, in all, after a
+// rate_limited 429 or a 503: 3 by default; 0 retries nothing.
 func WithMaxRetries(n int) Option { return func(c *config) { c.maxRetries = n } }
 
 // WithMaxRetryWait sets the longest wait before a retry, 30 seconds by
@@ -150,10 +152,14 @@ func New(opts ...Option) (*Client, error) {
 }
 
 // retryTransport retries a GET or HEAD the API answered 429 with the error
-// code rate_limited, or with no error code (no envelope, as a proxy's 429), up
-// to max times: after the response's Retry-After in seconds, or one second
-// without it, never longer than maxWait. Every other answer, a quota_exceeded
-// 429 included, a transport error and other methods pass through once.
+// code rate_limited, or with no error code (no envelope, as a proxy's 429), or
+// answered 503, up to max times in all: after the response's Retry-After in
+// seconds, or one second without it, never longer than maxWait. The API
+// answers 503 when it could not reach its database for a moment, the key
+// neither accepted nor refused, so a read is safe to send again. Every other
+// answer, a quota_exceeded 429 included, a transport error and other methods
+// pass through once: the one POST, a download link, is logged against the
+// account each time it is given.
 type retryTransport struct {
 	base    http.RoundTripper
 	max     int
@@ -167,10 +173,16 @@ func (t *retryTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 	}
 	for attempt := 0; ; attempt++ {
 		resp, err := t.base.RoundTrip(req)
-		if err != nil || resp.StatusCode != http.StatusTooManyRequests || attempt >= t.max || req.Context().Err() != nil {
+		if err != nil || attempt >= t.max || req.Context().Err() != nil {
 			return resp, err
 		}
-		if !rateLimited(resp) {
+		switch resp.StatusCode {
+		case http.StatusTooManyRequests:
+			if !rateLimited(resp) {
+				return resp, nil
+			}
+		case http.StatusServiceUnavailable:
+		default:
 			return resp, nil
 		}
 		wait, ok := retryAfter(resp.Header.Get("Retry-After"))

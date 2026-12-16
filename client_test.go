@@ -11,11 +11,15 @@ import (
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/skewtape/skewtape-go/generated"
 )
 
 const (
 	rateLimitedBody = `{"error":{"code":"rate_limited","message":"Slow down.","docs_url":"https://docs.skewtape.com/errors#rate_limited","request_id":"r1"}}`
 	quotaBody       = `{"error":{"code":"quota_exceeded","message":"This month's quota is used.","docs_url":"https://docs.skewtape.com/errors#quota_exceeded","request_id":"r2","resets_at":"2026-12-01T00:00:00Z"}}`
+	// unavailableBody is the API's 503 when it could not reach its database.
+	unavailableBody = `{"error":{"code":"internal","message":"The API key could not be checked just now, so it was neither accepted nor refused. Send the request again after the Retry-After seconds.","docs_url":"https://docs.skewtape.com/errors#internal","request_id":"r3"}}`
 )
 
 // server answers each request with the next status of statuses (the last one
@@ -268,7 +272,7 @@ func TestRateLimited(t *testing.T) {
 
 func TestNoRetryOnOtherAnswers(t *testing.T) {
 	for _, status := range []int{http.StatusBadRequest, http.StatusUnauthorized, http.StatusNotFound,
-		http.StatusInternalServerError, http.StatusBadGateway, http.StatusServiceUnavailable, http.StatusGatewayTimeout} {
+		http.StatusInternalServerError, http.StatusBadGateway, http.StatusGatewayTimeout} {
 		srv := &server{statuses: []int{status, http.StatusOK}}
 		c, waits := newTest(t, srv)
 		resp, err := c.ListVenuesWithResponse(context.Background())
@@ -278,6 +282,99 @@ func TestNoRetryOnOtherAnswers(t *testing.T) {
 		if resp.StatusCode() != status || srv.count() != 1 || len(*waits) != 0 {
 			t.Fatalf("%d: status %d after %d requests, waits %v", status, resp.StatusCode(), srv.count(), *waits)
 		}
+	}
+}
+
+// TestA503IsRetriedAfterRetryAfter: the API answers 503 when it could not
+// reach its database (a restart), the key neither accepted nor refused, so a
+// GET is sent again after the Retry-After.
+func TestA503IsRetriedAfterRetryAfter(t *testing.T) {
+	five := http.Header{"Retry-After": {"5"}}
+	srv := &server{statuses: []int{http.StatusServiceUnavailable, http.StatusServiceUnavailable, http.StatusOK},
+		headers: map[int]http.Header{0: five, 1: five},
+		bodies:  map[int]string{0: unavailableBody, 1: unavailableBody}}
+	c, waits := newTest(t, srv)
+	resp, err := c.ListVenuesWithResponse(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if resp.StatusCode() != http.StatusOK || srv.count() != 3 {
+		t.Fatalf("status %d after %d requests", resp.StatusCode(), srv.count())
+	}
+	if len(*waits) != 2 || (*waits)[0] != 5*time.Second || (*waits)[1] != 5*time.Second {
+		t.Fatalf("waits %v, want [5s 5s]", *waits)
+	}
+}
+
+// TestA503IsRetriedThenGivenUp: three retries, then the last answer, its
+// envelope decoded.
+func TestA503IsRetriedThenGivenUp(t *testing.T) {
+	srv := &server{statuses: []int{http.StatusServiceUnavailable},
+		bodies: map[int]string{0: unavailableBody, 1: unavailableBody, 2: unavailableBody, 3: unavailableBody}}
+	c, waits := newTest(t, srv)
+	resp, err := c.ListMarketsWithResponse(context.Background(), &generated.ListMarketsParams{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if resp.StatusCode() != http.StatusServiceUnavailable || srv.count() != 4 {
+		t.Fatalf("status %d after %d requests: three retries, then the last answer", resp.StatusCode(), srv.count())
+	}
+	if len(*waits) != 3 || (*waits)[0] != time.Second || (*waits)[2] != time.Second {
+		t.Fatalf("waits %v, want a second each without Retry-After", *waits)
+	}
+	if resp.JSON503 == nil || resp.JSON503.Error.Code != "internal" {
+		t.Fatalf("the last answer's envelope: %q", resp.Body)
+	}
+}
+
+// TestA503WithNoEnvelopeIsRetried: a proxy's 503 carries no error code.
+func TestA503WithNoEnvelopeIsRetried(t *testing.T) {
+	srv := &server{statuses: []int{http.StatusServiceUnavailable, http.StatusOK},
+		headers: map[int]http.Header{0: {"Retry-After": {"0.25"}}},
+		bodies:  map[int]string{0: "<html>Service Unavailable</html>"}}
+	c, waits := newTest(t, srv)
+	resp, err := c.ListVenuesWithResponse(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if resp.StatusCode() != http.StatusOK || srv.count() != 2 {
+		t.Fatalf("status %d after %d requests", resp.StatusCode(), srv.count())
+	}
+	if len(*waits) != 1 || (*waits)[0] != 250*time.Millisecond {
+		t.Fatalf("waits %v, want [250ms]", *waits)
+	}
+}
+
+// Test429sAnd503sShareTheRetries: WithMaxRetries counts both.
+func Test429sAnd503sShareTheRetries(t *testing.T) {
+	srv := &server{statuses: []int{http.StatusTooManyRequests, http.StatusServiceUnavailable, http.StatusTooManyRequests, http.StatusServiceUnavailable, http.StatusOK},
+		bodies: map[int]string{1: unavailableBody, 3: unavailableBody}}
+	c, waits := newTest(t, srv)
+	resp, err := c.ListVenuesWithResponse(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if resp.StatusCode() != http.StatusServiceUnavailable || srv.count() != 4 || len(*waits) != 3 {
+		t.Fatalf("status %d after %d requests, waits %v: three retries in all", resp.StatusCode(), srv.count(), *waits)
+	}
+}
+
+// TestTheDownloadLinkPostIsNotRetriedOnA503: each link given is logged
+// against the account, so the POST's 503 comes back at once.
+func TestTheDownloadLinkPostIsNotRetriedOnA503(t *testing.T) {
+	srv := &server{statuses: []int{http.StatusServiceUnavailable, http.StatusOK},
+		headers: map[int]http.Header{0: {"Retry-After": {"5"}}},
+		bodies:  map[int]string{0: unavailableBody}}
+	c, waits := newTest(t, srv)
+	resp, err := c.PostDownloadURLWithResponse(context.Background(), "skewtape-delta-2026-11", generated.PostDownloadURLJSONRequestBody{Path: "changes/markets.parquet"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if resp.StatusCode() != http.StatusServiceUnavailable || srv.count() != 1 || len(*waits) != 0 {
+		t.Fatalf("status %d after %d requests, waits %v", resp.StatusCode(), srv.count(), *waits)
+	}
+	if srv.seen[0].Method != http.MethodPost {
+		t.Fatalf("method %s", srv.seen[0].Method)
 	}
 }
 

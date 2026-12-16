@@ -520,6 +520,36 @@ func TestStreamRetriesTheReconnectCloses(t *testing.T) {
 	}
 }
 
+// A key the feed could not check (its database out of reach) is an internal
+// error and a 1011 close before the hello: no verdict on the key, so the
+// stream reconnects after the failure backoff, which grows while it lasts. A
+// bare 1011 (the error lost, a proxy) backs off the same.
+func TestStreamAKeyTheFeedCouldNotCheckBacksOff(t *testing.T) {
+	f := newFakeFeed(t, func(n int, c *fakeConn) {
+		if n <= 3 {
+			if n < 3 {
+				c.serverError("internal", "the feed could not check the API key; reconnect in a few seconds")
+			}
+			c.closeWith(websocket.StatusInternalError, "internal")
+			return
+		}
+		c.open(0)
+		c.event(1)
+		c.hold()
+	})
+	st, w := testStream(t, f, StreamOptions{})
+	for {
+		msg := mustNext(t, st)
+		if msg.Op == "event" {
+			require(t, *msg.Seq == 1, "seq %d", *msg.Seq)
+			break
+		}
+		require(t, msg.Op == "error" && msg.Code == "internal", "got %+v: the error is told, nothing else", msg)
+	}
+	wantWaits(t, w, time.Second, 2*time.Second, 4*time.Second)
+	require(t, f.connections() == 4, "%d connections, want 4", f.connections())
+}
+
 // The wait doubles from 1 s to 30 s, scaled by the jitter, and MaxReconnects
 // failed connections in a row end the stream.
 func TestStreamBackoffDoublesToItsCapAndGivesUp(t *testing.T) {

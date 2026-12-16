@@ -57,6 +57,7 @@ const (
 // Defines values for ErrorCode.
 const (
 	ErrorCodeBlocked           ErrorCode = "blocked"
+	ErrorCodeDemoScopeDenied   ErrorCode = "demo_scope_denied"
 	ErrorCodeDocsUnavailable   ErrorCode = "docs_unavailable"
 	ErrorCodeForbiddenPlan     ErrorCode = "forbidden_plan"
 	ErrorCodeInternal          ErrorCode = "internal"
@@ -143,10 +144,13 @@ const (
 
 // Defines values for PlanId.
 const (
-	Builder PlanId = "builder"
-	Free    PlanId = "free"
-	History PlanId = "history"
-	Pro     PlanId = "pro"
+	Builder    PlanId = "builder"
+	Business   PlanId = "business"
+	Enterprise PlanId = "enterprise"
+	Free       PlanId = "free"
+	History    PlanId = "history"
+	Pro        PlanId = "pro"
+	Team       PlanId = "team"
 )
 
 // Defines values for QuoteContextMemberFeePer.
@@ -484,7 +488,12 @@ type ErrorBody struct {
 	// MCP docs tools, when the server holds no docs index; the REST API
 	// never returns it. lookup_rate_limited (429) is the per-address limit
 	// on invalid API keys, apart from rate_limited so that a client does
-	// not retry a bad key: fix the key first.
+	// not retry a bad key: fix the key first. internal is also the code of
+	// a 503: the database could not be reached for now, so send the request
+	// again after the Retry-After seconds. demo_scope_denied (403)
+	// answers only the public demo key of www.skewtape.com/demo on a
+	// route, matched event or method it may not read: it reads the page's
+	// featured matched events and their spreads, nothing else.
 	Code ErrorCode `json:"code"`
 
 	// DocsUrl The section of the docs errors page for this code, https://docs.skewtape.com/errors#<code>.
@@ -513,7 +522,12 @@ type ErrorBody struct {
 // MCP docs tools, when the server holds no docs index; the REST API
 // never returns it. lookup_rate_limited (429) is the per-address limit
 // on invalid API keys, apart from rate_limited so that a client does
-// not retry a bad key: fix the key first.
+// not retry a bad key: fix the key first. internal is also the code of
+// a 503: the database could not be reached for now, so send the request
+// again after the Retry-After seconds. demo_scope_denied (403)
+// answers only the public demo key of www.skewtape.com/demo on a
+// route, matched event or method it may not read: it reads the page's
+// featured matched events and their spreads, nothing else.
 type ErrorCode string
 
 // ErrorEnvelope defines model for ErrorEnvelope.
@@ -669,8 +683,10 @@ type LockedBundle struct {
 	Description string `json:"description"`
 	Name        string `json:"name"`
 
-	// Plan Plan id: free, history, builder or pro. The dashboard shows each
-	// plan's name and what it includes.
+	// Plan Plan id: free, history, builder, pro or team, the plans sold online,
+	// or business or enterprise, the contract plans: skewtape assigns them
+	// under a signed contract, and they are never sold online. The
+	// dashboard shows each plan's name and what it includes.
 	Plan PlanId `json:"plan"`
 }
 
@@ -1093,8 +1109,10 @@ type PairMember struct {
 	Venue string `json:"venue"`
 }
 
-// PlanId Plan id: free, history, builder or pro. The dashboard shows each
-// plan's name and what it includes.
+// PlanId Plan id: free, history, builder, pro or team, the plans sold online,
+// or business or enterprise, the contract plans: skewtape assigns them
+// under a signed contract, and they are never sold online. The
+// dashboard shows each plan's name and what it includes.
 type PlanId string
 
 // PlannedVenue defines model for PlannedVenue.
@@ -1417,6 +1435,9 @@ type RateLimited = ErrorEnvelope
 
 // Unauthorized defines model for Unauthorized.
 type Unauthorized = ErrorEnvelope
+
+// Unavailable defines model for Unavailable.
+type Unavailable = ErrorEnvelope
 
 // GetAvailabilityParams defines parameters for GetAvailability.
 type GetAvailabilityParams struct {
@@ -4101,6 +4122,7 @@ type ListBundlesResponse struct {
 	JSON404      *NotFound
 	JSON429      *RateLimited
 	JSON500      *Internal
+	JSON503      *Unavailable
 }
 
 // Status returns HTTPResponse.Status
@@ -4129,6 +4151,7 @@ type ListCandlesResponse struct {
 	JSON404      *NotFound
 	JSON429      *ErrorEnvelope
 	JSON500      *Internal
+	JSON503      *Unavailable
 }
 
 // Status returns HTTPResponse.Status
@@ -4157,6 +4180,7 @@ type PostDownloadURLResponse struct {
 	JSON404      *NotFound
 	JSON429      *RateLimited
 	JSON500      *Internal
+	JSON503      *Unavailable
 }
 
 // Status returns HTTPResponse.Status
@@ -4184,6 +4208,7 @@ type ListFeesResponse struct {
 	JSON403      *ForbiddenPlan
 	JSON429      *ErrorEnvelope
 	JSON500      *Internal
+	JSON503      *Unavailable
 }
 
 // Status returns HTTPResponse.Status
@@ -4212,6 +4237,7 @@ type ListFillsResponse struct {
 	JSON404      *NotFound
 	JSON429      *ErrorEnvelope
 	JSON500      *Internal
+	JSON503      *Unavailable
 }
 
 // Status returns HTTPResponse.Status
@@ -4239,6 +4265,7 @@ type ListMarketsResponse struct {
 	JSON403      *ForbiddenPlan
 	JSON429      *ErrorEnvelope
 	JSON500      *Internal
+	JSON503      *Unavailable
 }
 
 // Status returns HTTPResponse.Status
@@ -4267,6 +4294,7 @@ type GetMarketResponse struct {
 	JSON404      *NotFound
 	JSON429      *ErrorEnvelope
 	JSON500      *Internal
+	JSON503      *Unavailable
 }
 
 // Status returns HTTPResponse.Status
@@ -4294,6 +4322,7 @@ type ListMatchedEventsResponse struct {
 	JSON403      *ForbiddenPlan
 	JSON429      *ErrorEnvelope
 	JSON500      *Internal
+	JSON503      *Unavailable
 }
 
 // Status returns HTTPResponse.Status
@@ -4322,6 +4351,7 @@ type GetMatchedEventResponse struct {
 	JSON404      *NotFound
 	JSON429      *ErrorEnvelope
 	JSON500      *Internal
+	JSON503      *Unavailable
 }
 
 // Status returns HTTPResponse.Status
@@ -4349,6 +4379,7 @@ type ListPairsResponse struct {
 	JSON403      *ForbiddenPlan
 	JSON429      *ErrorEnvelope
 	JSON500      *Internal
+	JSON503      *Unavailable
 }
 
 // Status returns HTTPResponse.Status
@@ -4377,6 +4408,7 @@ type GetPairResponse struct {
 	JSON404      *NotFound
 	JSON429      *ErrorEnvelope
 	JSON500      *Internal
+	JSON503      *Unavailable
 }
 
 // Status returns HTTPResponse.Status
@@ -4405,6 +4437,7 @@ type GetQuoteContextResponse struct {
 	JSON404      *NotFound
 	JSON429      *ErrorEnvelope
 	JSON500      *Internal
+	JSON503      *Unavailable
 }
 
 // Status returns HTTPResponse.Status
@@ -4432,6 +4465,7 @@ type ListResolutionsResponse struct {
 	JSON403      *ForbiddenPlan
 	JSON429      *ErrorEnvelope
 	JSON500      *Internal
+	JSON503      *Unavailable
 }
 
 // Status returns HTTPResponse.Status
@@ -4459,6 +4493,7 @@ type ListVenuesResponse struct {
 	JSON403      *ForbiddenPlan
 	JSON429      *ErrorEnvelope
 	JSON500      *Internal
+	JSON503      *Unavailable
 }
 
 // Status returns HTTPResponse.Status
@@ -4709,6 +4744,13 @@ func ParseListBundlesResponse(rsp *http.Response) (*ListBundlesResponse, error) 
 		}
 		response.JSON500 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Unavailable
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
 	}
 
 	return response, nil
@@ -4776,6 +4818,13 @@ func ParseListCandlesResponse(rsp *http.Response) (*ListCandlesResponse, error) 
 			return nil, err
 		}
 		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Unavailable
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
 
 	}
 
@@ -4845,6 +4894,13 @@ func ParsePostDownloadURLResponse(rsp *http.Response) (*PostDownloadURLResponse,
 		}
 		response.JSON500 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Unavailable
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
 	}
 
 	return response, nil
@@ -4905,6 +4961,13 @@ func ParseListFeesResponse(rsp *http.Response) (*ListFeesResponse, error) {
 			return nil, err
 		}
 		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Unavailable
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
 
 	}
 
@@ -4974,6 +5037,13 @@ func ParseListFillsResponse(rsp *http.Response) (*ListFillsResponse, error) {
 		}
 		response.JSON500 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Unavailable
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
 	}
 
 	return response, nil
@@ -5034,6 +5104,13 @@ func ParseListMarketsResponse(rsp *http.Response) (*ListMarketsResponse, error) 
 			return nil, err
 		}
 		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Unavailable
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
 
 	}
 
@@ -5103,6 +5180,13 @@ func ParseGetMarketResponse(rsp *http.Response) (*GetMarketResponse, error) {
 		}
 		response.JSON500 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Unavailable
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
 	}
 
 	return response, nil
@@ -5163,6 +5247,13 @@ func ParseListMatchedEventsResponse(rsp *http.Response) (*ListMatchedEventsRespo
 			return nil, err
 		}
 		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Unavailable
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
 
 	}
 
@@ -5232,6 +5323,13 @@ func ParseGetMatchedEventResponse(rsp *http.Response) (*GetMatchedEventResponse,
 		}
 		response.JSON500 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Unavailable
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
 	}
 
 	return response, nil
@@ -5292,6 +5390,13 @@ func ParseListPairsResponse(rsp *http.Response) (*ListPairsResponse, error) {
 			return nil, err
 		}
 		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Unavailable
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
 
 	}
 
@@ -5361,6 +5466,13 @@ func ParseGetPairResponse(rsp *http.Response) (*GetPairResponse, error) {
 		}
 		response.JSON500 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Unavailable
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
 	}
 
 	return response, nil
@@ -5429,6 +5541,13 @@ func ParseGetQuoteContextResponse(rsp *http.Response) (*GetQuoteContextResponse,
 		}
 		response.JSON500 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Unavailable
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
 	}
 
 	return response, nil
@@ -5490,6 +5609,13 @@ func ParseListResolutionsResponse(rsp *http.Response) (*ListResolutionsResponse,
 		}
 		response.JSON500 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Unavailable
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
 	}
 
 	return response, nil
@@ -5550,6 +5676,13 @@ func ParseListVenuesResponse(rsp *http.Response) (*ListVenuesResponse, error) {
 			return nil, err
 		}
 		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Unavailable
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
 
 	}
 
