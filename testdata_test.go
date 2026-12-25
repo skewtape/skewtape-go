@@ -72,6 +72,14 @@ func TestDecodesTheSharedTestdata(t *testing.T) {
 			r, err := c.ListResolutionsWithResponse(ctx, nil)
 			return status(r, err), r.JSON200, err
 		}},
+		{"resolution_ledger.json", http.StatusOK, func(ctx context.Context, c *Client) (int, any, error) {
+			r, err := c.ListResolutionLedgerWithResponse(ctx, nil)
+			return status(r, err), r.JSON200, err
+		}},
+		{"resolution_ledger_event.json", http.StatusOK, func(ctx context.Context, c *Client) (int, any, error) {
+			r, err := c.GetResolutionLedgerEventWithResponse(ctx, "st_evt_00412")
+			return status(r, err), r.JSON200, err
+		}},
 		{"fees.json", http.StatusOK, func(ctx context.Context, c *Client) (int, any, error) {
 			r, err := c.ListFeesWithResponse(ctx, nil)
 			return status(r, err), r.JSON200, err

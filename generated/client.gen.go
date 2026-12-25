@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/oapi-codegen/runtime"
+	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 
 const (
@@ -32,6 +33,7 @@ const (
 const (
 	DownloadBundle AvailabilityFeature = "download_bundle"
 	LiveData       AvailabilityFeature = "live_data"
+	PublishPage    AvailabilityFeature = "publish_page"
 	ReadData       AvailabilityFeature = "read_data"
 )
 
@@ -88,6 +90,15 @@ const (
 	FeeRoundingUp      FeeRounding = "up"
 )
 
+// Defines values for FeedTopic.
+const (
+	FeedTopicEventSpread   FeedTopic = "event_spread"
+	FeedTopicMarkets       FeedTopic = "markets"
+	FeedTopicMatchedEvents FeedTopic = "matched_events"
+	FeedTopicResolutions   FeedTopic = "resolutions"
+	FeedTopicTrades        FeedTopic = "trades"
+)
+
 // Defines values for FillLeg.
 const (
 	FillLegMaker FillLeg = "maker"
@@ -142,6 +153,16 @@ const (
 	PairStatusRetired       PairStatus = "retired"
 )
 
+// Defines values for PlanDataset.
+const (
+	PlanDatasetCandles       PlanDataset = "candles"
+	PlanDatasetFees          PlanDataset = "fees"
+	PlanDatasetFills         PlanDataset = "fills"
+	PlanDatasetMarkets       PlanDataset = "markets"
+	PlanDatasetMatchedEvents PlanDataset = "matched_events"
+	PlanDatasetResolutions   PlanDataset = "resolutions"
+)
+
 // Defines values for PlanId.
 const (
 	Builder    PlanId = "builder"
@@ -151,6 +172,68 @@ const (
 	History    PlanId = "history"
 	Pro        PlanId = "pro"
 	Team       PlanId = "team"
+)
+
+// Defines values for PlannedVenueStatus.
+const (
+	PlannedVenueStatusPlanned PlannedVenueStatus = "planned"
+)
+
+// Defines values for PublicEventAgreement.
+const (
+	PublicEventAgreementAgreed    PublicEventAgreement = "agreed"
+	PublicEventAgreementDisagreed PublicEventAgreement = "disagreed"
+	PublicEventAgreementPending   PublicEventAgreement = "pending"
+)
+
+// Defines values for PublicEventCategory.
+const (
+	PublicEventCategoryBusiness PublicEventCategory = "business"
+	PublicEventCategoryCrypto   PublicEventCategory = "crypto"
+	PublicEventCategoryCulture  PublicEventCategory = "culture"
+	PublicEventCategoryEconomy  PublicEventCategory = "economy"
+	PublicEventCategoryOther    PublicEventCategory = "other"
+	PublicEventCategoryPolitics PublicEventCategory = "politics"
+	PublicEventCategorySports   PublicEventCategory = "sports"
+	PublicEventCategoryTech     PublicEventCategory = "tech"
+	PublicEventCategoryWorld    PublicEventCategory = "world"
+)
+
+// Defines values for PublicEventSpreadBasis.
+const (
+	PublicEventSpreadBeforeFees PublicEventSpreadBasis = "before_fees"
+)
+
+// Defines values for PublicEventState.
+const (
+	PublicEventStateAgreed    PublicEventState = "agreed"
+	PublicEventStateDisagreed PublicEventState = "disagreed"
+	PublicEventStateOpen      PublicEventState = "open"
+	PublicEventStateResolving PublicEventState = "resolving"
+	PublicEventStateVoided    PublicEventState = "voided"
+)
+
+// Defines values for PublicEventStatus.
+const (
+	PublicEventStatusDisputed PublicEventStatus = "disputed"
+	PublicEventStatusOpen     PublicEventStatus = "open"
+	PublicEventStatusPending  PublicEventStatus = "pending"
+	PublicEventStatusProposed PublicEventStatus = "proposed"
+	PublicEventStatusReset    PublicEventStatus = "reset"
+	PublicEventStatusResolved PublicEventStatus = "resolved"
+	PublicEventStatusReversed PublicEventStatus = "reversed"
+	PublicEventStatusVoided   PublicEventStatus = "voided"
+)
+
+// Defines values for PublicEventStepType.
+const (
+	PublicEventStepTypeDisputed PublicEventStepType = "disputed"
+	PublicEventStepTypePending  PublicEventStepType = "pending"
+	PublicEventStepTypeProposed PublicEventStepType = "proposed"
+	PublicEventStepTypeReset    PublicEventStepType = "reset"
+	PublicEventStepTypeResolved PublicEventStepType = "resolved"
+	PublicEventStepTypeReversed PublicEventStepType = "reversed"
+	PublicEventStepTypeVoided   PublicEventStepType = "voided"
 )
 
 // Defines values for QuoteContextMemberFeePer.
@@ -185,6 +268,22 @@ const (
 	ResolutionSourceKindVenueApi    ResolutionSourceKind = "venue_api"
 )
 
+// Defines values for ResolutionLedgerAgreement.
+const (
+	LedgerAgreed        ResolutionLedgerAgreement = "agreed"
+	LedgerDisagreed     ResolutionLedgerAgreement = "disagreed"
+	LedgerNotComparable ResolutionLedgerAgreement = "not_comparable"
+	LedgerPartial       ResolutionLedgerAgreement = "partial"
+	LedgerPending       ResolutionLedgerAgreement = "pending"
+	LedgerVoided        ResolutionLedgerAgreement = "voided"
+)
+
+// Defines values for ResolutionLedgerMemberStatus.
+const (
+	LedgerMemberActive   ResolutionLedgerMemberStatus = "active"
+	LedgerMemberInactive ResolutionLedgerMemberStatus = "inactive"
+)
+
 // Defines values for VenueKindRightsKind.
 const (
 	Markets     VenueKindRightsKind = "markets"
@@ -197,6 +296,51 @@ const (
 	VenueKindRightsRightsDerivedOnly VenueKindRightsRights = "derived_only"
 	VenueKindRightsRightsNone        VenueKindRightsRights = "none"
 	VenueKindRightsRightsRaw         VenueKindRightsRights = "raw"
+)
+
+// Defines values for VenueKindRightsHeld.
+const (
+	VenueKindRightsHeldPendingRelease VenueKindRightsHeld = "pending_release"
+)
+
+// Defines values for VenueKindSourceSource.
+const (
+	VenueKindSourceBulkDataset VenueKindSourceSource = "bulk_dataset"
+	VenueKindSourceChain       VenueKindSourceSource = "chain"
+	VenueKindSourceVenueApi    VenueKindSourceSource = "venue_api"
+)
+
+// Defines values for VenuePlanBundles.
+const (
+	VenuePlanBundleDelivery         VenuePlanBundles = "delivery"
+	VenuePlanBundleDeltas           VenuePlanBundles = "deltas"
+	VenuePlanBundleKeyDownloads     VenuePlanBundles = "key_downloads"
+	VenuePlanBundleLatestSnapshot   VenuePlanBundles = "latest_snapshot"
+	VenuePlanBundleSnapshotPurchase VenuePlanBundles = "snapshot_purchase"
+)
+
+// Defines values for VenuePlanCandles.
+const (
+	VenuePlanCandlesAll   VenuePlanCandles = "all"
+	VenuePlanCandlesDaily VenuePlanCandles = "daily"
+)
+
+// Defines values for VenueRedistributionTerms.
+const (
+	VenueRedistributionTermsPerContract VenueRedistributionTerms = "per_contract"
+)
+
+// Defines values for VenueStatus.
+const (
+	VenueStatusLive    VenueStatus = "live"
+	VenueStatusPending VenueStatus = "pending"
+)
+
+// Defines values for VenueSurfaceEffect.
+const (
+	VenueSurfaceEffectAllow VenueSurfaceEffect = "allow"
+	VenueSurfaceEffectBlock VenueSurfaceEffect = "block"
+	VenueSurfaceEffectMask  VenueSurfaceEffect = "mask"
 )
 
 // Defines values for Order.
@@ -279,6 +423,14 @@ const (
 	ListPairsParamsOrderDesc ListPairsParamsOrder = "desc"
 )
 
+// Defines values for ListPublicEventsParamsSort.
+const (
+	ListPublicEventsParamsSortDisagreed ListPublicEventsParamsSort = "disagreed"
+	ListPublicEventsParamsSortRecent    ListPublicEventsParamsSort = "recent"
+	ListPublicEventsParamsSortVenues    ListPublicEventsParamsSort = "venues"
+	ListPublicEventsParamsSortVolume    ListPublicEventsParamsSort = "volume"
+)
+
 // Defines values for ListResolutionsParamsSort.
 const (
 	ListResolutionsParamsSortResolvedAt ListResolutionsParamsSort = "resolved_at"
@@ -322,7 +474,7 @@ type Availability struct {
 // AvailabilityDefault The effect where no rule applies.
 type AvailabilityDefault string
 
-// AvailabilityFeature read_data is the REST API and the MCP data tools, live_data the live feed, download_bundle the files.
+// AvailabilityFeature read_data is the REST API and the MCP data tools, live_data the live feed, download_bundle the files, publish_page the public event pages.
 type AvailabilityFeature string
 
 // AvailabilityRule defines model for AvailabilityRule.
@@ -333,13 +485,13 @@ type AvailabilityRule struct {
 	// Effect block leaves the venue's data out; mask nulls mask_fields; allow, on a country rule, serves what the "*" rule would not.
 	Effect AvailabilityRuleEffect `json:"effect"`
 
-	// Feature read_data is the REST API and the MCP data tools, live_data the live feed, download_bundle the files.
+	// Feature read_data is the REST API and the MCP data tools, live_data the live feed, download_bundle the files, publish_page the public event pages.
 	Feature AvailabilityFeature `json:"feature"`
 
 	// MaskFields The fields that are null, on a mask.
 	MaskFields *[]string `json:"mask_fields,omitempty"`
 
-	// ReasonCode Why, on a block or mask (licence_undecided, licence_derived_only or geo_policy); absent on an allow.
+	// ReasonCode Why, on a block or mask (licence_undecided, licence_derived_only, geo_policy or venue_unavailable); absent on an allow.
 	ReasonCode *string `json:"reason_code,omitempty"`
 	Venue      string  `json:"venue"`
 }
@@ -364,6 +516,11 @@ type AvailabilityVenue struct {
 
 	// Slug The venue key the other routes take.
 	Slug string `json:"slug"`
+
+	// Status live: skewtape serves the venue's data, as its surfaces say.
+	// pending: skewtape lists the venue and serves none of its data yet.
+	// A venue it plans to serve and does not ingest yet is in planned.
+	Status *VenueStatus `json:"status,omitempty"`
 }
 
 // Bundle defines model for Bundle.
@@ -479,8 +636,8 @@ type DownloadURLRequest struct {
 // ErrorBody defines model for ErrorBody.
 type ErrorBody struct {
 	// BlockReasonCode Set on blocked: why the data policy withholds this venue's data
-	// (licence_undecided, licence_derived_only or geo_policy). Null
-	// otherwise.
+	// (licence_undecided, licence_derived_only, geo_policy or
+	// venue_unavailable). Null otherwise.
 	BlockReasonCode *string `json:"block_reason_code"`
 
 	// Code Machine-readable error code. docs_url links to its section of
@@ -513,7 +670,8 @@ type ErrorBody struct {
 	// Null otherwise.
 	ResetsAt *time.Time `json:"resets_at"`
 
-	// UpgradeUrl Set on quota_exceeded: URL for upgrading the plan. Null otherwise.
+	// UpgradeUrl Set on quota_exceeded and forbidden_plan: where to compare and
+	// change plans. Null otherwise.
 	UpgradeUrl *string `json:"upgrade_url"`
 }
 
@@ -586,23 +744,29 @@ type FeeList struct {
 	NextCursor *NextCursor `json:"next_cursor"`
 }
 
+// FeedTopic A live feed topic a client may subscribe to (GET /v1/feed).
+type FeedTopic string
+
 // Fill defines model for Fill.
 type Fill struct {
 	// BlockNumber Block number when known. Null when the venue has no blocks.
 	BlockNumber *int64 `json:"block_number"`
 
-	// BlockReasonCode Why fields are withheld: licence_undecided, licence_derived_only or
-	// geo_policy. Null when blocked is false.
+	// BlockReasonCode Why fields are withheld: licence_undecided, licence_derived_only,
+	// geo_policy or venue_unavailable. Null when blocked is false.
 	BlockReasonCode *string `json:"block_reason_code"`
 
 	// Blocked True when the data policy withholds some of this row's fields for
 	// this request. Those fields are null and block_reason_code says why.
 	Blocked bool `json:"blocked"`
 
-	// ChainId The chain the trade was published on, as its EIP-155 chain id: 137 Polygon, 1 Ethereum, 8453 Base, 56 BNB Smart Chain, 2741 Abstract, 59144 Linea; block_number is that chain's. Null when the venue has no chain. Rows written before 1.4.0 read as their venue's chain.
+	// CapturedAt When skewtape first stored the fill: the write time of the earliest copy it holds, UTC, to the millisecond. A fill stored again later keeps its first time. Null for a fill stored before schema 1.18.0, whose time was not kept. Added in schema 1.18.0.
+	CapturedAt *time.Time `json:"captured_at"`
+
+	// ChainId The chain the trade was published on, as its EIP-155 chain id: 137 Polygon, 1 Ethereum, 8453 Base, 56 BNB Smart Chain, 2741 Abstract, 59144 Linea, 42220 Celo; block_number is that chain's. Null when the venue has no chain. Rows written before 1.4.0 read as their venue's chain.
 	ChainId *int64 `json:"chain_id"`
 
-	// ContractVersion Venue contract version such as v1, v2 or v3; for polymarket the V1 exchanges, the CTF V2 exchanges and ExchangeV3.
+	// ContractVersion Venue contract version such as v1, v2 or v3; for polymarket the V1 exchanges, the CTF V2 exchanges and ExchangeV3; for predictfun ctf, negrisk, yield_ctf and yield_negrisk on its first stack, and predict on the Predict protocol.
 	ContractVersion string `json:"contract_version"`
 
 	// Decimals Scale of the raw size and notional columns.
@@ -614,7 +778,7 @@ type Fill struct {
 	// Leg Match leg: maker or taker.
 	Leg FillLeg `json:"leg"`
 
-	// LogIndex Log index of the fill's event on chain. 0 on Kalshi, which has no chain log.
+	// LogIndex Log index of the fill's event on chain. 0 on Kalshi, which has no chain log. On a predictfun fill of contract_version predict, whose match one log holds whole, the log's index times 1000 plus the order's place in it: 0 the taker's, then the makers' from 1. For predict rows, the on-chain log index is floor(log_index / 1000) and the order's place is log_index mod 1000.
 	LogIndex int64 `json:"log_index"`
 
 	// Maker Maker address when published.
@@ -692,8 +856,8 @@ type LockedBundle struct {
 
 // Market defines model for Market.
 type Market struct {
-	// BlockReasonCode Why fields are withheld: licence_undecided, licence_derived_only or
-	// geo_policy. Null when blocked is false.
+	// BlockReasonCode Why fields are withheld: licence_undecided, licence_derived_only,
+	// geo_policy or venue_unavailable. Null when blocked is false.
 	BlockReasonCode *string `json:"block_reason_code"`
 
 	// Blocked True when the data policy withholds some of this row's fields for
@@ -952,7 +1116,8 @@ type MatchedEventList struct {
 // MatchedEventMember defines model for MatchedEventMember.
 type MatchedEventMember struct {
 	// BlockReasonCode Why this member's data is withheld: licence_undecided,
-	// licence_derived_only or geo_policy. Null when blocked is false.
+	// licence_derived_only, geo_policy or venue_unavailable. Null when
+	// blocked is false.
 	BlockReasonCode *string `json:"block_reason_code"`
 
 	// Blocked True when the data policy withholds this member venue's data for
@@ -1091,7 +1256,8 @@ type PairList struct {
 // PairMember defines model for PairMember.
 type PairMember struct {
 	// BlockReasonCode Why this member's data is withheld: licence_undecided,
-	// licence_derived_only or geo_policy. Null when blocked is false.
+	// licence_derived_only, geo_policy or venue_unavailable. Null when
+	// blocked is false.
 	BlockReasonCode *string `json:"block_reason_code"`
 
 	// Blocked True when the data policy withholds this member venue's data for
@@ -1108,6 +1274,9 @@ type PairMember struct {
 	// Venue Venue key of this member market.
 	Venue string `json:"venue"`
 }
+
+// PlanDataset A REST dataset a plan may read.
+type PlanDataset string
 
 // PlanId Plan id: free, history, builder, pro or team, the plans sold online,
 // or business or enterprise, the contract plans: skewtape assigns them
@@ -1138,6 +1307,312 @@ type PlannedVenue struct {
 	// Slug The key the venue will have once it is served. It is not served
 	// today: a data endpoint treats it as it treats any unknown venue.
 	Slug string `json:"slug"`
+
+	// Status Always planned, so a reader can merge planned with data by status.
+	Status *PlannedVenueStatus `json:"status,omitempty"`
+}
+
+// PlannedVenueStatus Always planned, so a reader can merge planned with data by status.
+type PlannedVenueStatus string
+
+// PublicEventAgreement agreed for the states agreed and voided, disagreed for disagreed, pending for open and resolving.
+type PublicEventAgreement string
+
+// PublicEventCategory The event's section of skewtape.com/events, decided once when its
+// page is made: from a member's venue category (the Polymarket
+// member's first), else the matched event's own category, else the
+// question's words, else other.
+type PublicEventCategory string
+
+// PublicEventList One page of the matched events with a public page (GET /v1/public/events).
+type PublicEventList struct {
+	Items []PublicEventSummary `json:"items"`
+
+	// NextCursor Pass as cursor for the next page; null on the last.
+	NextCursor *string `json:"next_cursor"`
+
+	// SnapshotDate The newest snapshot day among all the events with a page, UTC; null when none has one yet.
+	SnapshotDate *openapi_types.Date `json:"snapshot_date"`
+
+	// Total How many events match the filters, over every page.
+	Total int32 `json:"total"`
+}
+
+// PublicEventMember One shown member of an event's page.
+type PublicEventMember struct {
+	// ChartedEventOutcome The charted outcome in the event's terms, by the rule outcome
+	// follows: the outcome's own name where a venue names it (a team
+	// match reads as the team), else yes or no when the event has a Yes
+	// and a No. Null when the event's terms do not place it (no member
+	// names the sides, or the venue's text that would is withheld), and
+	// in a snapshot written before 24 Dec 2026 until the next one. Name
+	// a chart by it rather than by charted_outcome, the venue's label.
+	ChartedEventOutcome *string `json:"charted_event_outcome"`
+
+	// ChartedOutcome The member's own label for the outcome charted: the one its
+	// outcome map gives the event's Yes, so every member prices the same
+	// side (a venue that asks the question the other way round charts
+	// its No). Its first outcome when the event names no Yes. Null when
+	// the market lists no outcome.
+	ChartedOutcome *string `json:"charted_outcome"`
+
+	// CloseMicros The charted outcome's newest daily close on or before snapshot_date, in millionths of a US dollar a share.
+	CloseMicros *int64              `json:"close_micros"`
+	CloseOn     *openapi_types.Date `json:"close_on"`
+
+	// Disputed Whether any step is a dispute.
+	Disputed bool   `json:"disputed"`
+	MarketId string `json:"market_id"`
+
+	// MarketTitle The market's own question where the data policy lets the pages show its text; null otherwise.
+	MarketTitle *string `json:"market_title"`
+
+	// MarketUrl The market's page on its venue; null where the venue's link_out is false (GET /v1/venues) or skewtape holds no address for the market.
+	MarketUrl *string `json:"market_url"`
+	Name      string  `json:"name"`
+
+	// Outcome The current step's outcome in the event's terms: the outcome's own
+	// name where a venue names it (a team match reads as the team), else
+	// yes or no when the event has a Yes and a No (the sides
+	// charted_outcome follows), in one casing for every member. Null
+	// when the step names none, is a void, or names an outcome the event
+	// does not place; never a venue's bare label (see venue_outcome).
+	Outcome *string `json:"outcome"`
+
+	// PrevCloseMicros The daily close before close_micros; null with fewer than two.
+	PrevCloseMicros *int64              `json:"prev_close_micros"`
+	PrevCloseOn     *openapi_types.Date `json:"prev_close_on"`
+
+	// Reset Whether any step is a reset.
+	Reset bool `json:"reset"`
+
+	// ResolvedAt The current step's time once it is resolved or voided, UTC.
+	ResolvedAt *time.Time `json:"resolved_at"`
+
+	// Reversed Whether any step is a reversal.
+	Reversed bool `json:"reversed"`
+
+	// Status A member's current resolution step type, or open when its market has no step.
+	Status PublicEventStatus `json:"status"`
+
+	// Steps Every resolution step of the market, in seq order.
+	Steps []PublicEventStep `json:"steps"`
+	Venue string            `json:"venue"`
+
+	// VenueOutcome The current step's outcome in the venue's words (its label, or Kalshi's yes or no).
+	VenueOutcome *string `json:"venue_outcome"`
+
+	// Volume24hContractsMicros The market's traded size on snapshot_date, every outcome, in millionths of a contract; null when it did not trade that day.
+	Volume24hContractsMicros *int64 `json:"volume_24h_contracts_micros"`
+
+	// Volume24hUsdMicros The same trades' notional in millionths of a US dollar; null when it did not trade that day.
+	Volume24hUsdMicros *int64 `json:"volume_24h_usd_micros"`
+}
+
+// PublicEventPage One matched event's public page data (GET /v1/public/events/{slug}),
+// from its newest daily snapshot.
+type PublicEventPage struct {
+	// Agreement agreed for the states agreed and voided, disagreed for disagreed, pending for open and resolving.
+	Agreement PublicEventAgreement `json:"agreement"`
+
+	// Category The event's section of skewtape.com/events, decided once when its
+	// page is made: from a member's venue category (the Polymarket
+	// member's first), else the matched event's own category, else the
+	// question's words, else other.
+	Category     PublicEventCategory `json:"category"`
+	EventId      string              `json:"event_id"`
+	FirstCloseOn *openapi_types.Date `json:"first_close_on"`
+	Indexable    bool                `json:"indexable"`
+	LastCloseOn  *openapi_types.Date `json:"last_close_on"`
+
+	// MatchedAt When the matched event was first published, UTC. Each member's daily closes start at its own first trade, which may come before or after it.
+	MatchedAt *time.Time          `json:"matched_at"`
+	Members   []PublicEventMember `json:"members"`
+	Question  string              `json:"question"`
+
+	// Related Three to five other events with a page: the same category first,
+	// newest last_close_on first, then by volume_24h_usd_micros;
+	// filled from every category when the same category has fewer than
+	// three. Fewer only when fewer pages exist.
+	Related []PublicEventSummary `json:"related"`
+
+	// ResolutionEqual Whether the members resolve under equal rules, as the matcher read them.
+	ResolutionEqual bool                `json:"resolution_equal"`
+	ResolvedOn      *openapi_types.Date `json:"resolved_on"`
+	ResolvesOn      *openapi_types.Date `json:"resolves_on"`
+
+	// RuleNote The matcher's note on how the members' rules differ.
+	RuleNote *string `json:"rule_note"`
+
+	// Series One entry a shown member, in member order.
+	Series []PublicEventSeries `json:"series"`
+	Slug   string              `json:"slug"`
+
+	// SnapshotDate The UTC day of the snapshot. Every close and volume is of that day or before.
+	SnapshotDate openapi_types.Date `json:"snapshot_date"`
+
+	// Spread The spread at the close of the snapshot's day; null when fewer than two shown members traded that day, or once agreed, disagreed or voided.
+	Spread *PublicEventSpread `json:"spread"`
+
+	// State From each shown member's current resolution step. voided: every one
+	// voided. agreed: every one resolved to the same outcome as the event
+	// names it. disagreed: every one resolved or voided, with two
+	// different outcomes or a void beside a resolution. resolving: a
+	// member has a step and the others are not all done. open: no member
+	// has a step. A reversed step is not final: the venue's next step
+	// settles it.
+	State PublicEventState `json:"state"`
+}
+
+// PublicEventPoint One daily close.
+type PublicEventPoint struct {
+	// CloseMicros The last trade of the UTC day, in millionths of a US dollar a share.
+	CloseMicros int64              `json:"close_micros"`
+	Date        openapi_types.Date `json:"date"`
+}
+
+// PublicEventSeries One shown member's daily closes since its first trade, oldest first. A day with no trade has no point.
+type PublicEventSeries struct {
+	MarketId string             `json:"market_id"`
+	Points   []PublicEventPoint `json:"points"`
+	Venue    string             `json:"venue"`
+}
+
+// PublicEventSpread The highest daily close minus the lowest among the shown members that traded on the snapshot's day, before fees.
+type PublicEventSpread struct {
+	// Basis The closes are trade prices, before any fee.
+	Basis PublicEventSpreadBasis `json:"basis"`
+
+	// Hi The venue of the highest close.
+	Hi string `json:"hi"`
+
+	// Lo The venue of the lowest close.
+	Lo string `json:"lo"`
+
+	// Micros The spread in millionths of a US dollar a share.
+	Micros int64 `json:"micros"`
+}
+
+// PublicEventSpreadBasis The closes are trade prices, before any fee.
+type PublicEventSpreadBasis string
+
+// PublicEventState From each shown member's current resolution step. voided: every one
+// voided. agreed: every one resolved to the same outcome as the event
+// names it. disagreed: every one resolved or voided, with two
+// different outcomes or a void beside a resolution. resolving: a
+// member has a step and the others are not all done. open: no member
+// has a step. A reversed step is not final: the venue's next step
+// settles it.
+type PublicEventState string
+
+// PublicEventStatus A member's current resolution step type, or open when its market has no step.
+type PublicEventStatus string
+
+// PublicEventStep One resolution step of a member market.
+type PublicEventStep struct {
+	// At The step's time, UTC.
+	At *time.Time `json:"at"`
+
+	// EventOutcome The same outcome in the event's terms, as the member's outcome
+	// field gives it: the outcome's name where a venue names it, else
+	// yes or no. Null for a void, a step that names no outcome, or one
+	// the event does not place.
+	EventOutcome *string `json:"event_outcome"`
+
+	// Outcome The step's outcome in the venue's words.
+	Outcome *string `json:"outcome"`
+	Seq     int32   `json:"seq"`
+
+	// SourceRef Transaction hash or API reference for this step, as on GET /v1/resolutions.
+	SourceRef *string `json:"source_ref"`
+
+	// Type A resolution step's type, as on GET /v1/resolutions.
+	Type PublicEventStepType `json:"type"`
+}
+
+// PublicEventStepType A resolution step's type, as on GET /v1/resolutions.
+type PublicEventStepType string
+
+// PublicEventSummary One event of the index, from its newest daily snapshot.
+type PublicEventSummary struct {
+	// Agreement agreed for the states agreed and voided, disagreed for disagreed, pending for open and resolving.
+	Agreement PublicEventAgreement `json:"agreement"`
+
+	// AsOf The UTC day of this event's snapshot. Every close and volume is of that day or before.
+	AsOf openapi_types.Date `json:"as_of"`
+
+	// Category The event's section of skewtape.com/events, decided once when its
+	// page is made: from a member's venue category (the Polymarket
+	// member's first), else the matched event's own category, else the
+	// question's words, else other.
+	Category PublicEventCategory `json:"category"`
+	EventId  string              `json:"event_id"`
+
+	// FirstCloseOn The earliest daily close of the shown members; null before any trade.
+	FirstCloseOn *openapi_types.Date `json:"first_close_on"`
+
+	// Indexable Whether the shown members' daily closes span two or more UTC days. A page with less is noindex and off the sitemap.
+	Indexable bool `json:"indexable"`
+
+	// LastCloseOn The newest daily close of the shown members; null before any trade.
+	LastCloseOn *openapi_types.Date `json:"last_close_on"`
+
+	// MatchedAt When the matched event was first published, UTC.
+	MatchedAt *time.Time `json:"matched_at"`
+
+	// MemberCount How many members the page shows, two or more.
+	MemberCount int32 `json:"member_count"`
+
+	// Question The event's question, from a member whose text the data policy lets the pages show; else the first member's venue:market_id.
+	Question string `json:"question"`
+
+	// ResolvedOn Once agreed, disagreed or voided, the day of the latest current step among the members, UTC.
+	ResolvedOn *openapi_types.Date `json:"resolved_on"`
+
+	// ResolvesOn The event's planned resolution day, UTC.
+	ResolvesOn *openapi_types.Date `json:"resolves_on"`
+
+	// Slug The page's slug, skewtape.com/events/{slug}. It never changes.
+	Slug string `json:"slug"`
+
+	// State From each shown member's current resolution step. voided: every one
+	// voided. agreed: every one resolved to the same outcome as the event
+	// names it. disagreed: every one resolved or voided, with two
+	// different outcomes or a void beside a resolution. resolving: a
+	// member has a step and the others are not all done. open: no member
+	// has a step. A reversed step is not final: the venue's next step
+	// settles it.
+	State PublicEventState `json:"state"`
+
+	// Venues The shown members, in the matched event's member order.
+	Venues []PublicEventVenue `json:"venues"`
+
+	// Volume24hUsdMicros The shown members' traded notional on the as_of day, in millionths of a US dollar; null when none traded that day.
+	Volume24hUsdMicros *int64 `json:"volume_24h_usd_micros"`
+}
+
+// PublicEventVenue One shown member, as the index shows it.
+type PublicEventVenue struct {
+	// CloseMicros The charted outcome's newest daily close on or before as_of, in millionths of a US dollar a share; null before its first trade.
+	CloseMicros *int64 `json:"close_micros"`
+
+	// CloseOn The day of close_micros.
+	CloseOn *openapi_types.Date `json:"close_on"`
+
+	// Name The venue's name as the pages write it.
+	Name string `json:"name"`
+
+	// Outcome The current step's outcome in the event's terms: the outcome's own
+	// name where a venue names it (a team match reads as the team), else
+	// yes or no when the event has a Yes and a No (the sides
+	// charted_outcome follows), in one casing for every member. Null
+	// when the step names none, is a void, or names an outcome the event
+	// does not place; never a venue's bare label (see venue_outcome).
+	Outcome *string `json:"outcome"`
+
+	// Status A member's current resolution step type, or open when its market has no step.
+	Status PublicEventStatus `json:"status"`
+	Venue  string            `json:"venue"`
 }
 
 // QuoteContext defines model for QuoteContext.
@@ -1166,7 +1641,8 @@ type QuoteContext struct {
 // QuoteContextMember defines model for QuoteContextMember.
 type QuoteContextMember struct {
 	// BlockReasonCode Why this member's data is withheld: licence_undecided,
-	// licence_derived_only or geo_policy. Null when blocked is false.
+	// licence_derived_only, geo_policy or venue_unavailable. Null when
+	// blocked is false.
 	BlockReasonCode *string `json:"block_reason_code"`
 
 	// Blocked True when the data policy withholds some of this member venue's
@@ -1191,8 +1667,11 @@ type QuoteContextMember struct {
 	// (level: Kalshi rounds each trade).
 	FeePer QuoteContextMemberFeePer `json:"fee_per"`
 
-	// FeeStatus ok: fee is the row in force for the market's fee category at as_of.
-	// no_row: no row is in force (or the market has no fee category).
+	// FeeStatus ok: fee is the row in force at as_of for the market's fee
+	// category, or the venue's * row when there is none (as fees.Select
+	// and the Fees page's step 2 take it). no_row: no such row is in
+	// force; a market with no fee category on a venue with no * row,
+	// such as Polymarket, has none.
 	// masked: the data policy withholds the fee category, which a fee
 	// row would give back. blocked: the member is blocked. Only ok
 	// carries a fee; sk.quote counts no fee for the others and says so.
@@ -1227,8 +1706,11 @@ type QuoteContextMember struct {
 // (level: Kalshi rounds each trade).
 type QuoteContextMemberFeePer string
 
-// QuoteContextMemberFeeStatus ok: fee is the row in force for the market's fee category at as_of.
-// no_row: no row is in force (or the market has no fee category).
+// QuoteContextMemberFeeStatus ok: fee is the row in force at as_of for the market's fee
+// category, or the venue's * row when there is none (as fees.Select
+// and the Fees page's step 2 take it). no_row: no such row is in
+// force; a market with no fee category on a venue with no * row,
+// such as Polymarket, has none.
 // masked: the data policy withholds the fee category, which a fee
 // row would give back. blocked: the member is blocked. Only ok
 // carries a fee; sk.quote counts no fee for the others and says so.
@@ -1284,6 +1766,119 @@ type ResolutionEventType string
 // ResolutionSourceKind Source of this event.
 type ResolutionSourceKind string
 
+// ResolutionLedgerAgreement How a matched event's served active members resolved, from the
+// steps skewtape stored. A member is final when its current step is
+// resolved or voided. agreed: every member is final, none voided, and
+// all name the same outcome of the event (each member's outcome read
+// through its outcome_map). disagreed: every member is final, none
+// voided, and they do not all name the same outcome. not_comparable:
+// every member is final, but one's outcome cannot be named as an
+// outcome of the event, or a void stands beside a paid outcome (a
+// venue can store a 50-50 split as a void, so that is not read as a
+// disagreement). partial: some members are final, some not. pending:
+// none is final. voided: every member is final and voided.
+type ResolutionLedgerAgreement string
+
+// ResolutionLedgerEntry defines model for ResolutionLedgerEntry.
+type ResolutionLedgerEntry struct {
+	// Agreement How a matched event's served active members resolved, from the
+	// steps skewtape stored. A member is final when its current step is
+	// resolved or voided. agreed: every member is final, none voided, and
+	// all name the same outcome of the event (each member's outcome read
+	// through its outcome_map). disagreed: every member is final, none
+	// voided, and they do not all name the same outcome. not_comparable:
+	// every member is final, but one's outcome cannot be named as an
+	// outcome of the event, or a void stands beside a paid outcome (a
+	// venue can store a 50-50 split as a void, so that is not read as a
+	// disagreement). partial: some members are final, some not. pending:
+	// none is final. voided: every member is final and voided.
+	Agreement ResolutionLedgerAgreement `json:"agreement"`
+
+	// Disputed Whether a served member's resolution was disputed at least once.
+	Disputed bool `json:"disputed"`
+
+	// EventId The matched event.
+	EventId string `json:"event_id"`
+
+	// Members The event's members, in the event's order.
+	Members []ResolutionLedgerMember `json:"members"`
+
+	// QuestionCanonical As on the matched event (GET /v1/matched_events/{event_id}).
+	QuestionCanonical string `json:"question_canonical"`
+
+	// ResolutionEqual As on the matched event: the matcher's reading of the members'
+	// rules, that every active member resolves the same way. agreement
+	// is what the stored steps say; an event can read resolution_equal
+	// true and agreement disagreed.
+	ResolutionEqual bool `json:"resolution_equal"`
+
+	// ResolutionSource As on the matched event.
+	ResolutionSource *string `json:"resolution_source"`
+
+	// ResolvedAt The latest resolved_at among the served active members whose current step is final; null when none is.
+	ResolvedAt *time.Time `json:"resolved_at"`
+
+	// ResolvesAt As on the matched event.
+	ResolvesAt *time.Time `json:"resolves_at"`
+
+	// Reversed Whether a served member's outcome was reversed at least once.
+	Reversed bool `json:"reversed"`
+
+	// RuleNote As on the matched event.
+	RuleNote string `json:"rule_note"`
+}
+
+// ResolutionLedgerList defines model for ResolutionLedgerList.
+type ResolutionLedgerList struct {
+	Data []ResolutionLedgerEntry `json:"data"`
+
+	// NextCursor Opaque cursor for the next page, or null when there is no further
+	// page. Pass it as the cursor query parameter.
+	NextCursor *NextCursor `json:"next_cursor"`
+}
+
+// ResolutionLedgerMember defines model for ResolutionLedgerMember.
+type ResolutionLedgerMember struct {
+	// BlockReasonCode The policy's reason code when blocked, such as venue_unavailable; null otherwise.
+	BlockReasonCode *string `json:"block_reason_code"`
+
+	// Blocked Whether the data policy blocks this member's venue for the request (a pending venue, such as Kalshi today). A blocked member carries no step, no outcome and no times, and counts nowhere.
+	Blocked bool `json:"blocked"`
+
+	// Disputed Whether this member's resolution was disputed at least once.
+	Disputed bool `json:"disputed"`
+
+	// EventOutcome That outcome in the event's terms. The outcome's name when any member's market names its outcomes (two teams, say), on every member alike; else yes or no when the event has a Yes and a No (the outcome the member's side_yes_label or side_no_label labels on GET /v1/matched_events). Never a bare 1 or 2. Null when the member is not final, is voided, or the event's terms do not place its outcome.
+	EventOutcome *string `json:"event_outcome"`
+
+	// EventType The member's current step, as GET /v1/resolutions names it (pending, proposed, disputed, reset, resolved, reversed or voided); null when skewtape stored none or the member is blocked.
+	EventType *string `json:"event_type"`
+
+	// MarketId Venue-native market identifier.
+	MarketId string `json:"market_id"`
+
+	// Outcome The current step's outcome as the venue labels it, as on GET /v1/resolutions; null when it names none.
+	Outcome *string `json:"outcome"`
+
+	// ResolvedAt The current step's resolved_at.
+	ResolvedAt *time.Time `json:"resolved_at"`
+
+	// Reversed Whether this member's outcome was reversed at least once.
+	Reversed bool `json:"reversed"`
+
+	// Status As on the matched event's member. Only active members count in agreement, disputed, reversed and resolved_at.
+	Status ResolutionLedgerMemberStatus `json:"status"`
+
+	// Steps Every resolution event skewtape stored for the member's market, in seq order, as GET /v1/resolutions serves it. On GET /v1/resolution_ledger/{event_id} only, and empty for a blocked member; absent on the list.
+	Steps *[]Resolution `json:"steps,omitempty"`
+
+	// Venue Venue key of the member market.
+	Venue string `json:"venue"`
+}
+
+// ResolutionLedgerMemberStatus As on the matched event's member. Only active members count in agreement, disputed, reversed and resolved_at.
+type ResolutionLedgerMemberStatus string
+
 // ResolutionList defines model for ResolutionList.
 type ResolutionList struct {
 	Data []Resolution `json:"data"`
@@ -1295,20 +1890,70 @@ type ResolutionList struct {
 
 // Venue defines model for Venue.
 type Venue struct {
+	// Available Whether skewtape serves any of the venue's data: false for a
+	// pending venue, and for a venue the data policy blocks for every
+	// request on every surface.
+	Available *bool `json:"available,omitempty"`
+
 	// Beta True when the venue is still in beta.
 	Beta bool `json:"beta"`
 
 	// Coverage How many of the venue's closed markets carry a final resolution, and when that was last counted. Absent until it has been counted.
 	Coverage *VenueCoverage `json:"coverage,omitempty"`
 
+	// DisplayName The venue's name as skewtape's pages write it.
+	DisplayName *string `json:"display_name,omitempty"`
+
 	// Flags Notices about this venue's data, such as volume_quality_flagged. Empty when there are none.
 	Flags []string `json:"flags"`
+
+	// HistoryData Whether the REST API or the bundles serve at least one of the venue's kinds (rights[].history).
+	HistoryData *bool `json:"history_data,omitempty"`
 
 	// Key Venue key, as the venue query parameters take it.
 	Key string `json:"key"`
 
+	// LinkOut Whether skewtape's public event pages link each of the venue's
+	// markets to its page on the venue (market_url on
+	// /v1/public/events). False where skewtape holds no checked
+	// address form for the venue's pages. A link that spells a
+	// question is left out where the data policy masks questions.
+	LinkOut *bool `json:"link_out,omitempty"`
+
+	// LiveData Whether the live feed serves the venue and carries at least one of its kinds (rights[].live).
+	LiveData *bool `json:"live_data,omitempty"`
+
+	// Plans What each plan reads of this venue, one entry per plan in the
+	// order of GET /v1/plans. Built from the rules the API applies, so
+	// it shows what a key of that plan gets. Every list is empty for a
+	// venue that is not available.
+	Plans *[]VenuePlan `json:"plans,omitempty"`
+
+	// Redistribution The terms under which a customer may pass this venue's data, or data
+	// derived from it, to its own users. Null when the venue is not
+	// available.
+	Redistribution *VenueRedistribution `json:"redistribution"`
+
 	// Rights The rights and earliest history of each kind of data.
 	Rights []VenueKindRights `json:"rights"`
+
+	// Status live: skewtape serves the venue's data, as its surfaces say.
+	// pending: skewtape lists the venue and serves none of its data yet.
+	// A venue it plans to serve and does not ingest yet is in planned.
+	Status *VenueStatus `json:"status,omitempty"`
+
+	// Surfaces What the data policy does with the venue's data on each surface, for a request with no country rule.
+	Surfaces *VenueSurfaces `json:"surfaces,omitempty"`
+
+	// Unavailable Why the venue's data is not served. Null when available is true.
+	Unavailable *VenueUnavailable `json:"unavailable"`
+}
+
+// VenueCounts How many venues data lists with each status, and how many planned lists.
+type VenueCounts struct {
+	Live    int32 `json:"live"`
+	Pending int32 `json:"pending"`
+	Planned int32 `json:"planned"`
 }
 
 // VenueCoverage How many of the venue's closed markets carry a final resolution, and when that was last counted. Absent until it has been counted.
@@ -1328,11 +1973,27 @@ type VenueCoverage struct {
 
 // VenueKindRights defines model for VenueKindRights.
 type VenueKindRights struct {
+	// Held pending_release when skewtape holds this kind's rows back until
+	// their release (the venue's other kinds are served); null
+	// otherwise.
+	Held *VenueKindRightsHeld `json:"held"`
+
+	// History Whether this kind's stored rows are served: on the REST API or in
+	// the bundles, as the venue's surfaces say. False while the kind is
+	// held (held).
+	History *bool `json:"history,omitempty"`
+
 	// HistoryFrom Earliest time skewtape holds this kind from, or null when unknown.
 	HistoryFrom *time.Time `json:"history_from"`
 
 	// Kind Data kind.
 	Kind VenueKindRightsKind `json:"kind"`
+
+	// Live Whether the live feed carries this kind for the venue as it
+	// happens. Markets and resolutions reach the feed as skewtape
+	// stores them; trades only from a venue whose live stream sends
+	// them.
+	Live *bool `json:"live,omitempty"`
 
 	// Rights What the source's recorded terms allow for this kind: raw,
 	// derived_only (only derived use, such as matching) or none. With
@@ -1343,6 +2004,11 @@ type VenueKindRights struct {
 	// show raw here and be blocked for every request. See
 	// https://docs.skewtape.com/rights.
 	Rights VenueKindRightsRights `json:"rights"`
+
+	// Sources Where skewtape's rows of this kind come from, one entry per kind
+	// of source, the main one first. Empty when skewtape has none of
+	// this kind to serve (held, or not read).
+	Sources *[]VenueKindSource `json:"sources,omitempty"`
 }
 
 // VenueKindRightsKind Data kind.
@@ -1358,9 +2024,34 @@ type VenueKindRightsKind string
 // https://docs.skewtape.com/rights.
 type VenueKindRightsRights string
 
+// VenueKindRightsHeld Why skewtape holds a kind's rows back: pending_release, until their
+// release. A named schema so the field that carries it can be null
+// (OpenAPI 3.0 reads nullable beside an enum that lists no null as not
+// nullable, and so do the SDK generators).
+type VenueKindRightsHeld string
+
+// VenueKindSource defines model for VenueKindSource.
+type VenueKindSource struct {
+	// Attribution The credit line a copy of this source's rows must carry, word for word, or null when none is needed.
+	Attribution *string `json:"attribution"`
+
+	// Name A short name for display of whom attribution credits, such as Envio for Polymarket's bulk history; null when attribution is null.
+	Name *string `json:"name"`
+
+	// Source chain: read from the chain the venue settles on. venue_api: the
+	// venue's own API. bulk_dataset: a dataset read whole, by the file.
+	Source VenueKindSourceSource `json:"source"`
+}
+
+// VenueKindSourceSource chain: read from the chain the venue settles on. venue_api: the
+// venue's own API. bulk_dataset: a dataset read whole, by the file.
+type VenueKindSourceSource string
+
 // VenueList defines model for VenueList.
 type VenueList struct {
-	Data []Venue `json:"data"`
+	// Counts How many venues data lists with each status, and how many planned lists.
+	Counts *VenueCounts `json:"counts,omitempty"`
+	Data   []Venue      `json:"data"`
 
 	// GeoblockPolicy The name of the data policy in force for every request:
 	// embedded is the one the data rights page describes.
@@ -1373,6 +2064,123 @@ type VenueList struct {
 	Planned *[]PlannedVenue `json:"planned,omitempty"`
 }
 
+// VenuePlan defines model for VenuePlan.
+type VenuePlan struct {
+	// Bundles The bundle lines of GET /v1/plans that carry this venue's rows for
+	// the plan: the History snapshot purchase, the latest snapshot, the
+	// monthly deltas, downloads with an API key and delivery to the
+	// account's bucket.
+	Bundles []VenuePlanBundles `json:"bundles"`
+
+	// Candles Which of the venue's candles the plan reads: daily candles alone,
+	// or every resolution. Null when rest has no candles.
+	Candles *VenuePlanCandles `json:"candles"`
+
+	// FeedTopics The live feed topics on which the plan receives this venue's rows.
+	FeedTopics []FeedTopic `json:"feed_topics"`
+
+	// Mcp Whether the plan's paid MCP data tools read this venue's rows.
+	Mcp bool `json:"mcp"`
+
+	// Plan Plan id: free, history, builder, pro or team, the plans sold online,
+	// or business or enterprise, the contract plans: skewtape assigns them
+	// under a signed contract, and they are never sold online. The
+	// dashboard shows each plan's name and what it includes.
+	Plan PlanId `json:"plan"`
+
+	// Rest The REST datasets in which the plan's keys read this venue's rows.
+	Rest []PlanDataset `json:"rest"`
+}
+
+// VenuePlanBundles defines model for VenuePlan.Bundles.
+type VenuePlanBundles string
+
+// VenuePlanCandles Which of a venue's candles a plan reads, daily candles alone or every resolution.
+type VenuePlanCandles string
+
+// VenueRedistribution The terms under which a customer may pass this venue's data, or data
+// derived from it, to its own users. Null when the venue is not
+// available.
+type VenueRedistribution struct {
+	// Attribution The credit line a copy of this venue's data must carry, word for word, or null when none is needed.
+	Attribution *string `json:"attribution"`
+
+	// Terms per_contract: every plan covers the customer's own use; passing
+	// data to the customer's own users needs a custom contract, which
+	// says what may be passed, venue by venue.
+	Terms VenueRedistributionTerms `json:"terms"`
+}
+
+// VenueRedistributionTerms per_contract: every plan covers the customer's own use; passing
+// data to the customer's own users needs a custom contract, which
+// says what may be passed, venue by venue.
+type VenueRedistributionTerms string
+
+// VenueStatus live: skewtape serves the venue's data, as its surfaces say.
+// pending: skewtape lists the venue and serves none of its data yet.
+// A venue it plans to serve and does not ingest yet is in planned.
+type VenueStatus string
+
+// VenueSurface One surface of the venue: the REST API and the paid MCP tools
+// (rest), the live feed (live_feed), the History snapshots, the
+// monthly deltas and the sample (bundles), and those bundles delivered
+// to the account's own bucket (bucket_delivery).
+type VenueSurface struct {
+	// Effect The data policy's effect for every request.
+	Effect VenueSurfaceEffect `json:"effect"`
+
+	// MaskFields The fields set to null when effect is mask; empty otherwise.
+	MaskFields []string `json:"mask_fields"`
+
+	// ReasonCode The reason code when effect is mask or block; null otherwise.
+	ReasonCode *string `json:"reason_code"`
+
+	// Served Whether the surface serves the venue's rows (effect allow or mask).
+	Served bool `json:"served"`
+
+	// VariesByCountry Whether a country rule changes this for requests from some countries.
+	VariesByCountry bool `json:"varies_by_country"`
+}
+
+// VenueSurfaceEffect The data policy's effect for every request.
+type VenueSurfaceEffect string
+
+// VenueSurfaces What the data policy does with the venue's data on each surface, for a request with no country rule.
+type VenueSurfaces struct {
+	// BucketDelivery One surface of the venue: the REST API and the paid MCP tools
+	// (rest), the live feed (live_feed), the History snapshots, the
+	// monthly deltas and the sample (bundles), and those bundles delivered
+	// to the account's own bucket (bucket_delivery).
+	BucketDelivery VenueSurface `json:"bucket_delivery"`
+
+	// Bundles One surface of the venue: the REST API and the paid MCP tools
+	// (rest), the live feed (live_feed), the History snapshots, the
+	// monthly deltas and the sample (bundles), and those bundles delivered
+	// to the account's own bucket (bucket_delivery).
+	Bundles VenueSurface `json:"bundles"`
+
+	// LiveFeed One surface of the venue: the REST API and the paid MCP tools
+	// (rest), the live feed (live_feed), the History snapshots, the
+	// monthly deltas and the sample (bundles), and those bundles delivered
+	// to the account's own bucket (bucket_delivery).
+	LiveFeed VenueSurface `json:"live_feed"`
+
+	// Rest One surface of the venue: the REST API and the paid MCP tools
+	// (rest), the live feed (live_feed), the History snapshots, the
+	// monthly deltas and the sample (bundles), and those bundles delivered
+	// to the account's own bucket (bucket_delivery).
+	Rest VenueSurface `json:"rest"`
+}
+
+// VenueUnavailable Why the venue's data is not served. Null when available is true.
+type VenueUnavailable struct {
+	// Reason The public sentence for it.
+	Reason string `json:"reason"`
+
+	// ReasonCode The data policy's reason code, as block_reason_code elsewhere.
+	ReasonCode string `json:"reason_code"`
+}
+
 // Cursor defines model for Cursor.
 type Cursor = string
 
@@ -1381,6 +2189,9 @@ type Limit = int
 
 // MatchedAfterResolution defines model for MatchedAfterResolution.
 type MatchedAfterResolution = bool
+
+// MatchedEventsQ defines model for MatchedEventsQ.
+type MatchedEventsQ = string
 
 // Order defines model for Order.
 type Order string
@@ -1429,6 +2240,12 @@ type InvalidRequest = ErrorEnvelope
 
 // NotFound defines model for NotFound.
 type NotFound = ErrorEnvelope
+
+// PublicGone defines model for PublicGone.
+type PublicGone = ErrorEnvelope
+
+// PublicNotFound defines model for PublicNotFound.
+type PublicNotFound = ErrorEnvelope
 
 // RateLimited defines model for RateLimited.
 type RateLimited = ErrorEnvelope
@@ -1625,6 +2442,16 @@ type ListMatchedEventsParams struct {
 	// event_id.
 	Sort *ListMatchedEventsParamsSort `form:"sort,omitempty" json:"sort,omitempty"`
 
+	// Q Words separated by spaces, at most 10, as on GET /v1/public/events:
+	// an event is listed when each word is part of its question or of the
+	// name of a venue one of its active members is on, case and accents
+	// aside (zurich finds Zürich). The question is the one this request
+	// is served, and a venue the data policy does not ship is not matched
+	// by its name. Spaces alone search nothing. q filters as the others
+	// do: the order is the one sort and order give, and next_cursor
+	// carries q.
+	Q *MatchedEventsQ `form:"q,omitempty" json:"q,omitempty"`
+
 	// SameSubject Link flag filter. true keeps the matched events whose every link has
 	// same_subject true; false keeps those with at least one link where it
 	// is false. An event where it is null on a link and false on none is
@@ -1727,6 +2554,16 @@ type ListPairsParams struct {
 	// event_id.
 	Sort *ListPairsParamsSort `form:"sort,omitempty" json:"sort,omitempty"`
 
+	// Q Words separated by spaces, at most 10, as on GET /v1/public/events:
+	// an event is listed when each word is part of its question or of the
+	// name of a venue one of its active members is on, case and accents
+	// aside (zurich finds Zürich). The question is the one this request
+	// is served, and a venue the data policy does not ship is not matched
+	// by its name. Spaces alone search nothing. q filters as the others
+	// do: the order is the one sort and order give, and next_cursor
+	// carries q.
+	Q *MatchedEventsQ `form:"q,omitempty" json:"q,omitempty"`
+
 	// SameSubject Link flag filter. true keeps the matched events whose every link has
 	// same_subject true; false keeps those with at least one link where it
 	// is false. An event where it is null on a link and false on none is
@@ -1816,6 +2653,85 @@ type ListPairsParamsSort string
 
 // ListPairsParamsOrder defines parameters for ListPairs.
 type ListPairsParamsOrder string
+
+// ListPublicEventsParams defines parameters for ListPublicEvents.
+type ListPublicEventsParams struct {
+	// Category Only the events of this section.
+	Category *PublicEventCategory `form:"category,omitempty" json:"category,omitempty"`
+
+	// Agreement Only the events with this agreement.
+	Agreement *PublicEventAgreement `form:"agreement,omitempty" json:"agreement,omitempty"`
+
+	// Sort volume (the default): the shown members' volume in US dollars on
+	// the as_of day, highest first, none last. recent: the event's day,
+	// resolved_on or else as_of, newest first, then volume. venues: the
+	// shown member count, highest first, then the recent order.
+	// disagreed: the events whose members disagreed first, then the
+	// recent order. Ties are broken by event_id.
+	Sort *ListPublicEventsParamsSort `form:"sort,omitempty" json:"sort,omitempty"`
+
+	// Q Words separated by spaces, at most 10: an event is listed when
+	// each word is part of its question or of a shown venue's name,
+	// case and accents aside (zurich finds Zürich). Spaces alone search
+	// nothing.
+	Q *string `form:"q,omitempty" json:"q,omitempty"`
+
+	// Offset How many events of the list to skip, from 0, for a page read by
+	// its number; not with cursor. Past total, items is empty.
+	Offset *int32 `form:"offset,omitempty" json:"offset,omitempty"`
+
+	// Limit Page size. Default 50, at most 2,000, which holds the whole index today.
+	Limit *int32 `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor Opaque pagination cursor from a previous next_cursor. Bound to the
+	// operation and its query filters (not limit). Tampered, malformed,
+	// foreign-route or foreign-query cursors are 400 invalid_request with
+	// no detail.
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// IfNoneMatch The ETag of an earlier answer; 304 when the answer has not changed since.
+	IfNoneMatch *string `json:"If-None-Match,omitempty"`
+}
+
+// ListPublicEventsParamsSort defines parameters for ListPublicEvents.
+type ListPublicEventsParamsSort string
+
+// GetPublicEventParams defines parameters for GetPublicEvent.
+type GetPublicEventParams struct {
+	// IfNoneMatch The ETag of an earlier answer; 304 when the answer has not changed since.
+	IfNoneMatch *string `json:"If-None-Match,omitempty"`
+}
+
+// ListResolutionLedgerParams defines parameters for ListResolutionLedger.
+type ListResolutionLedgerParams struct {
+	// Venue Only events with a served member on this venue.
+	Venue *string `form:"venue,omitempty" json:"venue,omitempty"`
+
+	// Agreement Only events with this agreement.
+	Agreement *ResolutionLedgerAgreement `form:"agreement,omitempty" json:"agreement,omitempty"`
+
+	// Disputed true lists only events in which a served member's resolution was disputed at least once; false only events in which none was.
+	Disputed *bool `form:"disputed,omitempty" json:"disputed,omitempty"`
+
+	// Reversed true lists only events in which a served member's outcome was reversed at least once; false only events in which none was.
+	Reversed *bool `form:"reversed,omitempty" json:"reversed,omitempty"`
+
+	// ResolvedAfter Only events whose resolved_at is at or after this UTC time.
+	ResolvedAfter *time.Time `form:"resolved_after,omitempty" json:"resolved_after,omitempty"`
+
+	// ResolvedBefore Only events whose resolved_at is before this UTC time.
+	ResolvedBefore *time.Time `form:"resolved_before,omitempty" json:"resolved_before,omitempty"`
+
+	// Limit Page size. Default 100, maximum 1,000. It may change from one page
+	// to the next; the cursor does not depend on it.
+	Limit *Limit `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor Opaque pagination cursor from a previous next_cursor. Bound to the
+	// operation and its query filters (not limit). Tampered, malformed,
+	// foreign-route or foreign-query cursors are 400 invalid_request with
+	// no detail.
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
 
 // ListResolutionsParams defines parameters for ListResolutions.
 type ListResolutionsParams struct {
@@ -2036,8 +2952,20 @@ type ClientInterface interface {
 	// GetPair request
 	GetPair(ctx context.Context, pairId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ListPublicEvents request
+	ListPublicEvents(ctx context.Context, params *ListPublicEventsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetPublicEvent request
+	GetPublicEvent(ctx context.Context, slug string, params *GetPublicEventParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetQuoteContext request
 	GetQuoteContext(ctx context.Context, eventId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListResolutionLedger request
+	ListResolutionLedger(ctx context.Context, params *ListResolutionLedgerParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetResolutionLedgerEvent request
+	GetResolutionLedgerEvent(ctx context.Context, eventId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListResolutions request
 	ListResolutions(ctx context.Context, params *ListResolutionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -2202,8 +3130,56 @@ func (c *Client) GetPair(ctx context.Context, pairId string, reqEditors ...Reque
 	return c.Client.Do(req)
 }
 
+func (c *Client) ListPublicEvents(ctx context.Context, params *ListPublicEventsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListPublicEventsRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) GetPublicEvent(ctx context.Context, slug string, params *GetPublicEventParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetPublicEventRequest(c.Server, slug, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 func (c *Client) GetQuoteContext(ctx context.Context, eventId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetQuoteContextRequest(c.Server, eventId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ListResolutionLedger(ctx context.Context, params *ListResolutionLedgerParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListResolutionLedgerRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) GetResolutionLedgerEvent(ctx context.Context, eventId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetResolutionLedgerEventRequest(c.Server, eventId)
 	if err != nil {
 		return nil, err
 	}
@@ -3121,6 +4097,22 @@ func NewListMatchedEventsRequest(server string, params *ListMatchedEventsParams)
 
 		}
 
+		if params.Q != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "q", runtime.ParamLocationQuery, *params.Q); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
 		if params.SameSubject != nil {
 
 			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "same_subject", runtime.ParamLocationQuery, *params.SameSubject); err != nil {
@@ -3492,6 +4484,22 @@ func NewListPairsRequest(server string, params *ListPairsParams) (*http.Request,
 
 		}
 
+		if params.Q != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "q", runtime.ParamLocationQuery, *params.Q); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
 		if params.SameSubject != nil {
 
 			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "same_subject", runtime.ParamLocationQuery, *params.SameSubject); err != nil {
@@ -3761,6 +4769,215 @@ func NewGetPairRequest(server string, pairId string) (*http.Request, error) {
 	return req, nil
 }
 
+// NewListPublicEventsRequest generates requests for ListPublicEvents
+func NewListPublicEventsRequest(server string, params *ListPublicEventsParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/public/events")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Category != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "category", runtime.ParamLocationQuery, *params.Category); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Agreement != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "agreement", runtime.ParamLocationQuery, *params.Agreement); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Sort != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "sort", runtime.ParamLocationQuery, *params.Sort); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Q != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "q", runtime.ParamLocationQuery, *params.Q); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Offset != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "offset", runtime.ParamLocationQuery, *params.Offset); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "cursor", runtime.ParamLocationQuery, *params.Cursor); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.IfNoneMatch != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithLocation("simple", false, "If-None-Match", runtime.ParamLocationHeader, *params.IfNoneMatch)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("If-None-Match", headerParam0)
+		}
+
+	}
+
+	return req, nil
+}
+
+// NewGetPublicEventRequest generates requests for GetPublicEvent
+func NewGetPublicEventRequest(server string, slug string, params *GetPublicEventParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "slug", runtime.ParamLocationPath, slug)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/public/events/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.IfNoneMatch != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithLocation("simple", false, "If-None-Match", runtime.ParamLocationHeader, *params.IfNoneMatch)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("If-None-Match", headerParam0)
+		}
+
+	}
+
+	return req, nil
+}
+
 // NewGetQuoteContextRequest generates requests for GetQuoteContext
 func NewGetQuoteContextRequest(server string, eventId string) (*http.Request, error) {
 	var err error
@@ -3778,6 +4995,201 @@ func NewGetQuoteContextRequest(server string, eventId string) (*http.Request, er
 	}
 
 	operationPath := fmt.Sprintf("/v1/quote-context/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListResolutionLedgerRequest generates requests for ListResolutionLedger
+func NewListResolutionLedgerRequest(server string, params *ListResolutionLedgerParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/resolution_ledger")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Venue != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "venue", runtime.ParamLocationQuery, *params.Venue); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Agreement != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "agreement", runtime.ParamLocationQuery, *params.Agreement); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Disputed != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "disputed", runtime.ParamLocationQuery, *params.Disputed); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Reversed != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "reversed", runtime.ParamLocationQuery, *params.Reversed); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.ResolvedAfter != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "resolved_after", runtime.ParamLocationQuery, *params.ResolvedAfter); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.ResolvedBefore != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "resolved_before", runtime.ParamLocationQuery, *params.ResolvedBefore); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "cursor", runtime.ParamLocationQuery, *params.Cursor); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetResolutionLedgerEventRequest generates requests for GetResolutionLedgerEvent
+func NewGetResolutionLedgerEventRequest(server string, eventId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "event_id", runtime.ParamLocationPath, eventId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/resolution_ledger/%s", pathParam0)
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -4080,8 +5492,20 @@ type ClientWithResponsesInterface interface {
 	// GetPairWithResponse request
 	GetPairWithResponse(ctx context.Context, pairId string, reqEditors ...RequestEditorFn) (*GetPairResponse, error)
 
+	// ListPublicEventsWithResponse request
+	ListPublicEventsWithResponse(ctx context.Context, params *ListPublicEventsParams, reqEditors ...RequestEditorFn) (*ListPublicEventsResponse, error)
+
+	// GetPublicEventWithResponse request
+	GetPublicEventWithResponse(ctx context.Context, slug string, params *GetPublicEventParams, reqEditors ...RequestEditorFn) (*GetPublicEventResponse, error)
+
 	// GetQuoteContextWithResponse request
 	GetQuoteContextWithResponse(ctx context.Context, eventId string, reqEditors ...RequestEditorFn) (*GetQuoteContextResponse, error)
+
+	// ListResolutionLedgerWithResponse request
+	ListResolutionLedgerWithResponse(ctx context.Context, params *ListResolutionLedgerParams, reqEditors ...RequestEditorFn) (*ListResolutionLedgerResponse, error)
+
+	// GetResolutionLedgerEventWithResponse request
+	GetResolutionLedgerEventWithResponse(ctx context.Context, eventId string, reqEditors ...RequestEditorFn) (*GetResolutionLedgerEventResponse, error)
 
 	// ListResolutionsWithResponse request
 	ListResolutionsWithResponse(ctx context.Context, params *ListResolutionsParams, reqEditors ...RequestEditorFn) (*ListResolutionsResponse, error)
@@ -4427,6 +5851,57 @@ func (r GetPairResponse) StatusCode() int {
 	return 0
 }
 
+type ListPublicEventsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *PublicEventList
+	JSON400      *InvalidRequest
+	JSON429      *RateLimited
+	JSON500      *Internal
+}
+
+// Status returns HTTPResponse.Status
+func (r ListPublicEventsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListPublicEventsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type GetPublicEventResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *PublicEventPage
+	JSON404      *PublicNotFound
+	JSON410      *PublicGone
+	JSON429      *RateLimited
+	JSON500      *Internal
+}
+
+// Status returns HTTPResponse.Status
+func (r GetPublicEventResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetPublicEventResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
 type GetQuoteContextResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -4450,6 +5925,63 @@ func (r GetQuoteContextResponse) Status() string {
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r GetQuoteContextResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ListResolutionLedgerResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *ResolutionLedgerList
+	JSON400      *InvalidRequest
+	JSON401      *Unauthorized
+	JSON403      *ForbiddenPlan
+	JSON429      *ErrorEnvelope
+	JSON500      *Internal
+	JSON503      *Unavailable
+}
+
+// Status returns HTTPResponse.Status
+func (r ListResolutionLedgerResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListResolutionLedgerResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type GetResolutionLedgerEventResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *ResolutionLedgerEntry
+	JSON400      *InvalidRequest
+	JSON401      *Unauthorized
+	JSON403      *ForbiddenPlan
+	JSON404      *NotFound
+	JSON429      *ErrorEnvelope
+	JSON500      *Internal
+	JSON503      *Unavailable
+}
+
+// Status returns HTTPResponse.Status
+func (r GetResolutionLedgerEventResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetResolutionLedgerEventResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -4628,6 +6160,24 @@ func (c *ClientWithResponses) GetPairWithResponse(ctx context.Context, pairId st
 	return ParseGetPairResponse(rsp)
 }
 
+// ListPublicEventsWithResponse request returning *ListPublicEventsResponse
+func (c *ClientWithResponses) ListPublicEventsWithResponse(ctx context.Context, params *ListPublicEventsParams, reqEditors ...RequestEditorFn) (*ListPublicEventsResponse, error) {
+	rsp, err := c.ListPublicEvents(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListPublicEventsResponse(rsp)
+}
+
+// GetPublicEventWithResponse request returning *GetPublicEventResponse
+func (c *ClientWithResponses) GetPublicEventWithResponse(ctx context.Context, slug string, params *GetPublicEventParams, reqEditors ...RequestEditorFn) (*GetPublicEventResponse, error) {
+	rsp, err := c.GetPublicEvent(ctx, slug, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetPublicEventResponse(rsp)
+}
+
 // GetQuoteContextWithResponse request returning *GetQuoteContextResponse
 func (c *ClientWithResponses) GetQuoteContextWithResponse(ctx context.Context, eventId string, reqEditors ...RequestEditorFn) (*GetQuoteContextResponse, error) {
 	rsp, err := c.GetQuoteContext(ctx, eventId, reqEditors...)
@@ -4635,6 +6185,24 @@ func (c *ClientWithResponses) GetQuoteContextWithResponse(ctx context.Context, e
 		return nil, err
 	}
 	return ParseGetQuoteContextResponse(rsp)
+}
+
+// ListResolutionLedgerWithResponse request returning *ListResolutionLedgerResponse
+func (c *ClientWithResponses) ListResolutionLedgerWithResponse(ctx context.Context, params *ListResolutionLedgerParams, reqEditors ...RequestEditorFn) (*ListResolutionLedgerResponse, error) {
+	rsp, err := c.ListResolutionLedger(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListResolutionLedgerResponse(rsp)
+}
+
+// GetResolutionLedgerEventWithResponse request returning *GetResolutionLedgerEventResponse
+func (c *ClientWithResponses) GetResolutionLedgerEventWithResponse(ctx context.Context, eventId string, reqEditors ...RequestEditorFn) (*GetResolutionLedgerEventResponse, error) {
+	rsp, err := c.GetResolutionLedgerEvent(ctx, eventId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetResolutionLedgerEventResponse(rsp)
 }
 
 // ListResolutionsWithResponse request returning *ListResolutionsResponse
@@ -5478,6 +7046,107 @@ func ParseGetPairResponse(rsp *http.Response) (*GetPairResponse, error) {
 	return response, nil
 }
 
+// ParseListPublicEventsResponse parses an HTTP response from a ListPublicEventsWithResponse call
+func ParseListPublicEventsResponse(rsp *http.Response) (*ListPublicEventsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListPublicEventsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest PublicEventList
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest RateLimited
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Internal
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetPublicEventResponse parses an HTTP response from a GetPublicEventWithResponse call
+func ParseGetPublicEventResponse(rsp *http.Response) (*GetPublicEventResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetPublicEventResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest PublicEventPage
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest PublicNotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 410:
+		var dest PublicGone
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON410 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest RateLimited
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Internal
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseGetQuoteContextResponse parses an HTTP response from a GetQuoteContextWithResponse call
 func ParseGetQuoteContextResponse(rsp *http.Response) (*GetQuoteContextResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -5494,6 +7163,149 @@ func ParseGetQuoteContextResponse(rsp *http.Response) (*GetQuoteContextResponse,
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest QuoteContext
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ForbiddenPlan
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Internal
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Unavailable
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListResolutionLedgerResponse parses an HTTP response from a ListResolutionLedgerWithResponse call
+func ParseListResolutionLedgerResponse(rsp *http.Response) (*ListResolutionLedgerResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListResolutionLedgerResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ResolutionLedgerList
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ForbiddenPlan
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Internal
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Unavailable
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetResolutionLedgerEventResponse parses an HTTP response from a GetResolutionLedgerEventWithResponse call
+func ParseGetResolutionLedgerEventResponse(rsp *http.Response) (*GetResolutionLedgerEventResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetResolutionLedgerEventResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ResolutionLedgerEntry
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

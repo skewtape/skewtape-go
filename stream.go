@@ -4,7 +4,7 @@ package skewtape
 // itself (ADR-0013: the SDK handles reconnects). The Python and TypeScript
 // SDKs' sk.stream do the same, rule for rule.
 //
-//	st, err := c.Stream(ctx, skewtape.StreamOptions{Topics: []string{"trades"}, Venues: []string{"kalshi"}})
+//	st, err := c.Stream(ctx, skewtape.StreamOptions{Topics: []string{"trades"}, Venues: []string{"limitless"}})
 //	defer st.Close()
 //	for msg, err := range st.Messages(ctx) {
 //		if err != nil {
